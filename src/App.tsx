@@ -1,63 +1,46 @@
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
 import AnalyticsTracker from "./components/AnalyticsTracker";
+import ScrollToTop from "./components/ScrollToTop";
 import SiteFooter from "./components/SiteFooter";
 import TopNav from "./components/TopNav";
-import ScrollToTop from "./components/ScrollToTop";
-import SmoothScroll from "./components/SmoothScroll";
-import Scene3D from "./components/3d/Scene3D";
-import SocialIconsLayer from "./components/social-icons/SocialIconsLayer";
-import { SocialIconAnchorsProvider } from "./components/social-icons/SocialIconAnchors";
 import { APP_ROUTES } from "./config/routes";
-import JourneyCompanyPage from "./pages/JourneyCompanyPage";
-import JourneyPage from "./pages/JourneyPage";
-import OverviewPage from "./pages/OverviewPage";
-import ReachOutPage from "./pages/ReachOutPage";
-import WorkDetailPage from "./pages/WorkDetailPage";
-import WorkPage from "./pages/WorkPage";
-import {
-    BrowserRouter,
-    Navigate,
-    Outlet,
-    Route,
-    Routes,
-    useParams,
-} from "react-router-dom";
+import { getProject, LEGACY_PROJECT_SLUGS } from "./content/projects";
+import { useLang } from "./hooks/useLang";
+import ContactPage from "./pages/ContactPage";
+import ExperiencePage from "./pages/ExperiencePage";
+import HomePage from "./pages/HomePage";
+import NotFoundPage from "./pages/NotFoundPage";
+import ProjectPage from "./pages/ProjectPage";
+import ProjectsPage from "./pages/ProjectsPage";
+import PublicationsPage from "./pages/PublicationsPage";
+import ResearchPage from "./pages/ResearchPage";
 
 function AppLayout() {
+    const { t } = useLang();
+    const { pathname } = useLocation();
+
     return (
-        <SmoothScroll>
-            <SocialIconAnchorsProvider>
-                <div className="site-shell relative z-10">
-                    <Scene3D />
-                    <TopNav />
-                    <SocialIconsLayer />
-                    <main>
-                        <Outlet />
-                    </main>
-                    <SiteFooter />
-                </div>
-            </SocialIconAnchorsProvider>
-        </SmoothScroll>
+        <div className="flex min-h-svh flex-col">
+            <a
+                href="#content"
+                className="sr-only z-50 rounded-[2px] bg-paper px-4 py-2 text-sm text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+            >
+                {t("nav.skip")}
+            </a>
+            <TopNav />
+            <main id="content" key={pathname} className="flex-1 animate-page-in">
+                <Outlet />
+            </main>
+            <SiteFooter />
+        </div>
     );
 }
 
-function LegacyWorkDetailRedirect() {
-    const { slug } = useParams<{ slug: string }>();
-
-    if (!slug) {
-        return <Navigate to={APP_ROUTES.work} replace />;
-    }
-
-    return <Navigate to={APP_ROUTES.workDetail(slug)} replace />;
-}
-
-function LegacyJourneyDetailRedirect() {
-    const { slug } = useParams<{ slug: string }>();
-
-    if (!slug) {
-        return <Navigate to={APP_ROUTES.journey} replace />;
-    }
-
-    return <Navigate to={APP_ROUTES.journeyDetail(slug)} replace />;
+/** /project/documents_reader (old site) → /projects/documents-reader */
+function LegacyProjectRedirect() {
+    const { slug = "" } = useParams<{ slug: string }>();
+    const target = LEGACY_PROJECT_SLUGS[slug] ?? (getProject(slug) ? slug : undefined);
+    return <Navigate to={target ? APP_ROUTES.project(target) : APP_ROUTES.projects} replace />;
 }
 
 function App() {
@@ -67,47 +50,27 @@ function App() {
             <ScrollToTop />
             <Routes>
                 <Route element={<AppLayout />}>
-                    <Route path="/" element={<Navigate to={APP_ROUTES.about} replace />} />
+                    <Route index element={<HomePage />} />
+                    <Route path={APP_ROUTES.research} element={<ResearchPage />} />
+                    <Route path={APP_ROUTES.projects} element={<ProjectsPage />} />
+                    <Route path={APP_ROUTES.project()} element={<ProjectPage />} />
+                    <Route path={APP_ROUTES.experience} element={<ExperiencePage />} />
+                    <Route path={APP_ROUTES.publications} element={<PublicationsPage />} />
+                    <Route path={APP_ROUTES.contact} element={<ContactPage />} />
 
-                    <Route path={APP_ROUTES.about} element={<OverviewPage />} />
-                    <Route path={APP_ROUTES.work} element={<WorkPage />} />
-                    <Route path={APP_ROUTES.workDetail()} element={<WorkDetailPage />} />
-                    <Route path={APP_ROUTES.journey} element={<JourneyPage />} />
-                    <Route
-                        path={APP_ROUTES.journeyDetail()}
-                        element={<JourneyCompanyPage />}
-                    />
-                    <Route path={APP_ROUTES.reach} element={<ReachOutPage />} />
+                    {/* Routes from earlier versions of the site */}
+                    <Route path="/home" element={<Navigate to={APP_ROUTES.home} replace />} />
+                    <Route path="/about" element={<Navigate to={APP_ROUTES.home} replace />} />
+                    <Route path="/work" element={<Navigate to={APP_ROUTES.projects} replace />} />
+                    <Route path="/work/:slug" element={<LegacyProjectRedirect />} />
+                    <Route path="/project/:slug" element={<LegacyProjectRedirect />} />
+                    <Route path="/experiences" element={<Navigate to={APP_ROUTES.experience} replace />} />
+                    <Route path="/experiences/:slug" element={<Navigate to={APP_ROUTES.experience} replace />} />
+                    <Route path="/journey" element={<Navigate to={APP_ROUTES.experience} replace />} />
+                    <Route path="/journey/:slug" element={<Navigate to={APP_ROUTES.experience} replace />} />
+                    <Route path="/reach" element={<Navigate to={APP_ROUTES.contact} replace />} />
 
-                    {/* Legacy route compatibility */}
-                    <Route
-                        path="/about"
-                        element={<Navigate to={APP_ROUTES.about} replace />}
-                    />
-                    <Route
-                        path="/work"
-                        element={<Navigate to={APP_ROUTES.work} replace />}
-                    />
-                    <Route
-                        path="/work/:slug"
-                        element={<LegacyWorkDetailRedirect />}
-                    />
-                    <Route
-                        path="/journey"
-                        element={<Navigate to={APP_ROUTES.journey} replace />}
-                    />
-                    <Route
-                        path="/journey/:slug"
-                        element={<LegacyJourneyDetailRedirect />}
-                    />
-                    <Route
-                        path="/reach"
-                        element={<Navigate to={APP_ROUTES.reach} replace />}
-                    />
-                    <Route
-                        path="*"
-                        element={<Navigate to={APP_ROUTES.about} replace />}
-                    />
+                    <Route path="*" element={<NotFoundPage />} />
                 </Route>
             </Routes>
         </BrowserRouter>

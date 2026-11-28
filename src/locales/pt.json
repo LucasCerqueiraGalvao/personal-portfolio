@@ -1,227 +1,186 @@
 ﻿{
-    "header":  {
-                   "nav":  {
-                               "home":  "Início",
-                               "projects":  "Projetos",
-                               "experiences":  "Experiências",
-                               "contact":  "Contato"
-                           },
-                   "button1":  "Ver Projetos",
-                   "button2":  "Baixar CV"
-               },
-    "hero":  {
-                 "title":  "ENGENHEIRO E ANALISTA DE DADOS",
-                 "description":  "Engineering Complex Data Into Clear Decisions",
-                 "button1":  "Ver Projetos",
-                 "button2":  "Baixar CV"
-             },
-    "projects":  {
-                     "title":  "Projetos",
-                     "sources":  {
-                                     "data":  "Data Engineering",
-                                     "automation":  "Automação",
-                                     "ai":  "IA/Agentes",
-                                     "research":  "Pesquisa",
-                                     "systems":  "Sistemas",
-                                     "personal":  "Pessoal"
-                                 },
-                     "filters":  {
-                                     "all":  "Todas"
-                                 },
-                     "noImage":  "Prévia do Projeto",
-                     "buttons":  {
-                                     "view":  "Ver Detalhes",
-                                     "offline":  "Indisponível"
-                                 },
-                     "event_driven_integration_api_on_gcp":  {
-                                                                 "title":  "Event-Driven Integration API on GCP",
-                                                                 "description":  "API de integração orientada a eventos em Flask, containerizada com Docker e publicada em Cloud Run (GCP), conectando fluxos de sistemas CRM/ERP via webhooks com segurança operacional."
-                                                             },
-                     "fiscal_data_platform_emissions_product_analytics":  {
-                                                                              "title":  "Fiscal Data Platform for Emissions \u0026 Product Analytics",
-                                                                              "description":  "Plataforma de dados fiscais e de produto em GCP (BigQuery) para ingestão em larga escala, modelagem de SKUs e geração de métricas em dashboards para emissões e analytics de negócio."
-                                                                          },
-                     "legal_data_intelligence_platform":  {
-                                                              "title":  "Legal Data Intelligence Platform",
-                                                              "description":  "Plataforma jurídica end-to-end com captura serverless, etapas em Docker, detecção automática de eventos processuais e dashboards analíticos para monitoramento e decisão."
-                                                          },
-                     "crm_analytics_platform_dbt_data_vault":  {
-                                                                   "title":  "CRM Analytics Platform with DBT \u0026 Data Vault",
-                                                                   "description":  "Estruturação de dados de CRM com DBT e Data Vault, camada analítica em GCP, dashboards de acompanhamento e alertas de qualidade para reduzir divergências operacionais."
-                                                               },
-                     "enterprise_data_validation_framework":  {
-                                                                  "title":  "Enterprise Data Validation Framework",
-                                                                  "description":  "Framework reutilizável de validação e reconciliação entre fontes para elevar confiabilidade, observabilidade e rastreabilidade dos pipelines."
-                                                              },
-                     "documents_reader":  {
-                                              "title":  "Documents Reader",
-                                              "description":  "Pipeline para leitura de documentos de comércio exterior com OCR, extração de campos e validação automatizada. Focado em reduzir retrabalho manual e aumentar confiabilidade da operação."
-                                          },
-                     "cotation_scraper":  {
-                                              "title":  "Cotation Scraper",
-                                              "description":  "Automação de coleta e comparação de cotações de frete com orquestração diária, consolidação de resultados e preparo para evolução por novas fontes."
-                                          },
-                     "ic_machine_learning":  {
-                                                 "title":  "IC Machine Learning",
-                                                 "description":  "Projeto acadêmico voltado a experimentação de modelos de machine learning e análise de desempenho para suporte a decisões de modelagem."
-                                             },
-                     "pcg_analise_de_dados":  {
-                                                 "title":  "Análise de Dados de Energia",
-                                                 "description":  "Projeto de análise e comparação de dados energéticos com dashboards, consultas SQL e interface React, com componentes em AWS para distribuição e apoio a decisão."
-                                             },
-                     "codex_discord_gateway":  {
-                                                   "title":  "Codex Discord Gateway",
-                                                   "description":  "Projeto recente para integração e automação via Discord, com foco em produtividade técnica, controle de fluxo e extensibilidade."
-                                               },
-                     "aes_code_in_c":  {
-                                           "title":  "AES Code in C",
-                                           "description":  "Implementação de criptografia AES em C para demonstrar base sólida em algoritmos, manipulação de memória e performance em baixo nível."
-                                       },
-                     "lucas_personal_portfolio":  {
-                                                      "title":  "Portfólio Pessoal",
-                                                      "description":  "Este portfólio em React + Vite apresenta projetos, experiência e foco em engenharia de dados com navegação por rotas e estrutura escalável para novos cases."
-                                                  }
-                 },
-    "experiences":  {
-                        "mainTitle":  "Experiências, Formação e Conquistas",
-                        "title":  "Experiências",
-                        "mainStacks":  "Stacks principais",
-                        "viewCompanyDetails":  "Ver detalhes da empresa",
-                        "backToExperiences":  "<- Voltar para experiências",
-                        "companyNotFoundTitle":  "Empresa não encontrada",
-                        "companyNotFoundDescription":  "Não foi possível localizar essa empresa com o slug informado.",
-                        "website":  "Website",
-                        "totalPeriod":  "Período total",
-                        "location":  "Localização",
-                        "employmentType":  "Tipo de vínculo",
-                        "notProvided":  "Não informado",
-                        "careerTimeline":  "Timeline de cargos",
-                        "linus_2026":  {
-                                           "title":  "Engenheiro de Dados",
-                                           "company":  "Linus",
-                                           "period":  "2026 - Atual",
-                                           "description":  "- Desenvolvimento de pipelines ETL/ELT para integração de dados de plataformas como Shopify, Omie e Tiny ERP.\n- Modelagem de dados em BigQuery com organização por camadas analíticas.\n- Criação de dashboards estratégicos para vendas, marketing e operações.\n- Deploy de APIs e automações em Docker na GCP."
-                                       },
-                        "excel_santos_2025":  {
-                                                  "title":  "Engenheiro de Dados (Consultor)",
-                                                  "company":  "Excel Santos",
-                                                  "period":  "2025 - 2026",
-                                                  "description":  "- Automação de scraping de cotações de frete marítimo com Python e Playwright.\n- Pipelines e dashboards Power BI integrados a SharePoint e Salesforce.\n- Análise de dados logísticos e financeiros para KPIs operacionais e comerciais.\n- Integração com API OpenAI e deploy em Docker na Azure."
-                                              },
-                        "cp_legal_claims_2024":  {
-                                                     "title":  "Engenheiro de Dados Júnior",
-                                                     "company":  "CP Legal Claims",
-                                                     "period":  "2024 - 2025",
-                                                     "description":  "- Scraping do Diário Oficial com AWS Lambda/S3 para extração jurídica.\n- Estruturação de dados em MongoDB e BigQuery para análise.\n- Pipelines ELT com DBT e Data Vault para padronização.\n- Dashboards e alertas de qualidade para reduzir retrabalho."
-                                                 },
-                        "lecex_brasil_2023":  {
-                                                  "title":  "Analista de Dados Júnior",
-                                                  "company":  "LECEX",
-                                                  "period":  "2023 - 2024",
-                                                  "description":  "- Desenvolvimento de dashboards financeiros e de marketing para ganho de previsibilidade.\n- Integração de dados de múltiplas bases SQL em fluxo unificado.\n- Automações em Python para acelerar operações analíticas e reduzir tarefas repetitivas."
-                                              }
-                    },
-    "education":  {
-                      "title":  "Educação",
-                      "fatec_ads_2026":  {
-                                             "title":  "Bacharelado em Análise e Desenvolvimento de Sistemas",
-                                             "company":  "Faculdade de Tecnologia Rubens Lara (FATEC)",
-                                             "period":  "Conclusão prevista: 06/2026",
-                                             "description":  "Turno: Noturno",
-                                             "link":  ""
-                                         },
-                      "unisanta_cc_2026":  {
-                                               "title":  "Bacharelado em Ciência da Computação",
-                                               "company":  "Universidade Católica de Santos (UNISANTOS)",
-                                               "period":  "Conclusão prevista: 06/2026",
-                                               "description":  "Turno: Noturno",
-                                               "link":  ""
-                                           },
-                      "unifesp_mestrado_redes_neurais_2027":  {
-                                                                     "title":  "Mestrado com foco em Redes Neurais Aplicadas",
-                                                                     "company":  "Universidade Federal de São Paulo (UNIFESP)",
-                                                                     "period":  "Início previsto: 01/2027",
-                                                                     "description":  "Linha de pesquisa em grupo FAPESP voltada à geração de modelos por workflow integrado com Full Waveform Inversion (FWI) para predição de alvos de armazenamento geológico de CO2.",
-                                                                     "link":  ""
-                                                                 },
-                      "usp_fisica_2023":  {
-                                              "title":  "Bacharelado em Física",
-                                              "company":  "Universidade de São Paulo (USP)",
-                                              "period":  "Interrompido em 10/2023",
-                                              "description":  "Curso interrompido para transição de carreira.",
-                                              "link":  ""
-                                          },
-                      "usp_poli_mba_2027":  {
-                                                "title":  "MBA em Data Science \u0026 Analytics",
-                                                "company":  "USP Poli",
-                                                "period":  "01/2027 - 07/2028 (previsto)",
-                                                "description":  "Início planejado para janeiro de 2027.",
-                                                "link":  ""
-                                            }
-                  },
-    "achievements":  {
-                         "title":  "Conquistas",
-                         "seeAllOnLinkedIn":  "Ver perfil completo no LinkedIn",
-                         "seeCredential":  "Ver referência",
-                         "aws_cloud_foundations":  {
-                                                       "title":  "AWS Academy Cloud Foundations",
-                                                       "company":  "Amazon Web Services / Credly",
-                                                       "period":  "Certificação",
-                                                       "description":  "Certificação de fundamentos em cloud computing.",
-                                                       "link":  "https://www.credly.com/badges/7d9a2cc8-d89c-474f-99b8-8f454a62461f/linked_in?t=sx1uqn"
-                                                   },
-                         "ada_data_science":  {
-                                                  "title":  "Data Science Program",
-                                                  "company":  "ADA",
-                                                  "period":  "Formação complementar",
-                                                  "description":  "Conclusão do programa com foco em fundamentos e prática aplicada em ciência de dados.",
-                                                  "link":  "https://www.linkedin.com/feed/update/urn:li:activity:7130369487496695808/"
-                                              },
-                         "obi_2023":  {
-                                          "title":  "OBI - Classificação para 2ª fase",
-                                          "company":  "Olimpíada Brasileira de Informática",
-                                          "period":  "2023",
-                                          "description":  "Classificado para a 2ª fase, sendo o único participante de Santos e primeiro da Baixada Santista.",
-                                          "link":  ""
-                                      },
-                         "sbc_regional_2024":  {
-                                                   "title":  "Maratona SBC Regional - Destaque de equipe",
-                                                   "company":  "Sociedade Brasileira de Computação",
-                                                   "period":  "2024",
-                                                   "description":  "Minha equipe foi a melhor entre as equipes de pequenos centros na competição regional.",
-                                                   "link":  ""
-                                               },
-                         "santo_scuderi_2024":  {
-                                                    "title":  "3º lugar - Maratona Santo Scuderi",
-                                                    "company":  "UNISANTA",
-                                                    "period":  "2024",
-                                                    "description":  "Pódio em maratona universitária com desafios de estruturas de dados, grafos e otimização.",
-                                                    "link":  ""
-                                                }
-                     },
-    "contact":  {
-                    "mainTitle":  "Entre em Contato",
-                    "form":  {
-                                 "title":  "Vamos Conversar",
-                                 "description":  "Aberto a oportunidades, projetos e colaborações em dados, automação e engenharia de software.",
-                                 "name":  "Nome",
-                                 "email":  "Email",
-                                 "message":  "Digite sua mensagem",
-                                 "submit":  "Enviar",
-                                 "sending":  "Enviando...",
-                                 "success":  "Mensagem enviada com sucesso!",
-                                 "error":  "Erro ao enviar mensagem. Tente novamente.",
-                                 "validation":  {
-                                                    "nameMin":  "Nome deve ter pelo menos 2 caracteres",
-                                                    "nameMax":  "Nome deve ter no máximo 50 caracteres",
-                                                    "emailInvalid":  "Por favor, insira um email válido",
-                                                    "messageMin":  "Mensagem deve ter pelo menos 5 caracteres",
-                                                    "messageMax":  "Mensagem deve ter no máximo 500 caracteres",
-                                                    "error":  "Por favor, corrija os erros no formulário"
-                                                }
-                             }
-                },
-    "footer":  {
-                   "text":  "© 2026 Lucas Galvão. Todos os direitos reservados."
-               }
+    "meta": {
+        "description": "Lucas Galvão, engenheiro de dados e pesquisador. Pipelines, warehouses e automações, e pesquisa sobre eficiência de Transformers (quantização e pruning)."
+    },
+    "nav": {
+        "main": "Principal",
+        "home": "Início",
+        "research": "Pesquisa",
+        "projects": "Projetos",
+        "publications": "Publicações",
+        "experience": "Experiência",
+        "contact": "Contato",
+        "cv": "CV",
+        "openMenu": "Abrir menu",
+        "closeMenu": "Fechar menu",
+        "switchLanguage": "Mudar idioma para inglês",
+        "skip": "Pular para o conteúdo"
+    },
+    "footer": {
+        "version": "v{{version}} · atualizado em {{date}}"
+    },
+    "status": {
+        "production": "Produção",
+        "research": "Pesquisa",
+        "prototype": "Protótipo",
+        "done": "Concluído",
+        "proposal": "Proposta",
+        "public": "Público",
+        "private": "Código privado · só arquitetura",
+        "nda": "Código não publicado",
+        "legend": "produção · pesquisa em andamento · concluído ou protótipo"
+    },
+    "category": {
+        "all": "Todos",
+        "research": "Pesquisa",
+        "data": "Engenharia de dados",
+        "automation": "Automação",
+        "analytics": "Analytics e BI",
+        "academic": "Acadêmico",
+        "tooling": "Ferramentas"
+    },
+    "home": {
+        "eyebrow": "Engenheiro de dados · Pesquisador · Santos, BR",
+        "title": "Construo os sistemas de dados em que uma empresa roda, e estudo por que <em>mais rápido</em> nem sempre é mais rápido.",
+        "lede": "Pipelines, warehouses e automações na Linus. Pesquisa sobre eficiência computacional de Transformers (quantização e pruning) no LPCIAD, Universidade Católica de Santos.",
+        "readResearch": "Ler a pesquisa",
+        "seeWork": "Ver os projetos",
+        "now": "Agora",
+        "updated": "atualizado em {{date}}",
+        "researchEyebrow": "§1 · Pesquisa · em andamento",
+        "researchTitle": "Precisão menor não é ganho de velocidade.",
+        "researchBody": "Um benchmark cuidadoso de magnitude pruning e quantização INT8 numa única GPU de consumo, de operadores de atenção isolados até modelos OPT com 6,7 bilhões de parâmetros. As variantes que ficaram mais rápidas perderam qualidade, e as que economizaram memória ficaram mais lentas. O artigo defende que as três coisas precisam ser lidas juntas.",
+        "ongoing": "Em andamento",
+        "readCase": "Ler o estudo de caso →",
+        "fig1Speed": "ganho mediano no prefill",
+        "fig1Ppl": "variação da perplexidade",
+        "fig1Baseline": "1,0× referência",
+        "fig1Caption": "Blocos INT8 dinâmicos no OPT-6.7B: um ganho real no prefill, pago em qualidade do modelo.",
+        "workEyebrow": "§2 · Trabalhos selecionados",
+        "workTitle": "Sistemas que rodam todo dia.",
+        "allProjects": "Todos os projetos →",
+        "toolboxEyebrow": "§3 · Caixa de ferramentas",
+        "toolboxTitle": "O que eu pego primeiro.",
+        "recognitionEyebrow": "§4 · Reconhecimento",
+        "allRecognition": "Todas as publicações e prêmios →"
+    },
+    "research": {
+        "eyebrow": "Pesquisa / 2026 / iniciação científica · em andamento",
+        "paper": "Artigo (PDF)",
+        "code": "Código",
+        "cite": "Citar",
+        "copied": "Copiado",
+        "abstract": "Resumo",
+        "question": "Pergunta",
+        "setup": "Configuração",
+        "finding": "Resultado",
+        "meaning": "O que isso significa",
+        "fig2Caption": "Blocos INT8 dinâmicos no OPT-6.7B. Velocidade e qualidade andam em direções opostas.",
+        "fig3Caption": "Todas as variantes comprimidas do OPT-6.7B num só gráfico. Passe o mouse ou foque um ponto para ver o intervalo de 95% e a memória.",
+        "speedupLabel": "ganho mediano no prefill",
+        "pplLabel": "perplexidade",
+        "notes": "Notas de margem",
+        "note": "nota {{n}}",
+        "lab": "Laboratório",
+        "advisor": "Orientador",
+        "period": "Período",
+        "earlier": "Pesquisas anteriores"
+    },
+    "chart": {
+        "x": "ganho no prefill vs FP16 (escala log)",
+        "y": "variação da perplexidade",
+        "baseline": "referência",
+        "slower": "mais lento",
+        "faster": "mais rápido",
+        "ci": "IC 95%",
+        "memory": "memória",
+        "showTable": "Ver os dados em tabela",
+        "variant": "Variante",
+        "speedup": "Ganho",
+        "perplexity": "Perplexidade",
+        "summary": "Gráfico de dispersão com seis variantes de compressão. Só o INT8 dinâmico e o pruning 2:4 ficaram mais rápidos que a referência, e cada um aumentou a perplexidade; o INT8 só de pesos manteve a qualidade, mas rodou de 38 a 110 vezes mais devagar."
+    },
+    "projects": {
+        "eyebrow": "Índice de trabalhos · 2023 → 2026",
+        "title": "Projetos",
+        "lede": "Pesquisa, sistemas em produção e as ferramentas que construí no caminho. Trabalho privado aparece descrito, sem código.",
+        "count": "{{shown}} / {{total}} projetos",
+        "filter": "Filtrar projetos",
+        "year": "Ano",
+        "project": "Projeto",
+        "context": "Contexto",
+        "stack": "Stack",
+        "status": "Status"
+    },
+    "project": {
+        "back": "← Projetos / estudo de caso",
+        "organization": "Organização",
+        "role": "Papel",
+        "team": "Equipe",
+        "period": "Período",
+        "stack": "Stack",
+        "problem": "Problema",
+        "approach": "Abordagem",
+        "impact": "Impacto",
+        "architecture": "Fig. 1",
+        "repo": "Código",
+        "demo": "No ar",
+        "related": "Relacionados",
+        "relatedAt": "Sistemas relacionados na {{org}}",
+        "notFoundTitle": "Esse projeto não está aqui.",
+        "notFoundBody": "Talvez ele tenha mudado de nome. O índice completo está a um clique."
+    },
+    "publications": {
+        "eyebrow": "Publicações · apresentações · prêmios",
+        "title": "Registrado",
+        "lede": "Citado como GALVÃO, L. C.",
+        "ledeLattes": "A lista completa também está no meu <a>Currículo Lattes</a>.",
+        "fullPapers": "Artigos completos",
+        "abstracts": "Resumos",
+        "talks": "Apresentações",
+        "awards": "Prêmios e competições",
+        "caseStudy": "Estudo de caso",
+        "cite": "Citar",
+        "copied": "Copiado",
+        "original": "Título original"
+    },
+    "experience": {
+        "eyebrow": "2022 → agora",
+        "title": "Experiência",
+        "lede": "De ensinar crianças a programar, a analytics, a cuidar da plataforma de dados de uma empresa.",
+        "cvEn": "CV · English",
+        "cvPt": "CV · Português",
+        "replay": "↺ repetir",
+        "details": "Detalhes",
+        "education": "Formação"
+    },
+    "contact": {
+        "eyebrow": "Contato",
+        "title": "Puxe uma cadeira.",
+        "lede": "Problemas de dados, ideias de pesquisa, uma vaga em que você acha que eu me encaixo, ou só uma boa pergunta sobre Transformers. Leio tudo e respondo em poucos dias.",
+        "email": "E-mail",
+        "linkedin": "LinkedIn",
+        "github": "GitHub",
+        "localTime": "Hora local",
+        "name": "Nome",
+        "message": "Mensagem",
+        "privacy": "Vai direto para a minha caixa de entrada. Nada fica guardado aqui.",
+        "send": "Enviar mensagem",
+        "sending": "Enviando…",
+        "success": "Enviado. Respondo em poucos dias.",
+        "error": "Não foi. Tente de novo, ou escreva para o e-mail ao lado.",
+        "validation": {
+            "nameMin": "Pelo menos 2 caracteres",
+            "nameMax": "No máximo 50 caracteres",
+            "emailInvalid": "Isso não parece um e-mail",
+            "messageMin": "Pelo menos 5 caracteres",
+            "messageMax": "No máximo 1000 caracteres"
+        }
+    },
+    "notFound": {
+        "eyebrow": "404 · não encontrado",
+        "title": "Nada nesta mesa.",
+        "body": "A página que você procurava mudou de lugar ou nunca existiu.",
+        "home": "Voltar ao início"
+    }
 }

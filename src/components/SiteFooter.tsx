@@ -1,73 +1,36 @@
-import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { getProfileFullName, profile, type SupportedLanguage } from "../data/profile";
+import { profile } from "../content/profile";
+import { useLang } from "../hooks/useLang";
+import { formatDate } from "../utils/format";
+import { Signature } from "./ui/Monogram";
 
 function SiteFooter() {
-    const year = new Date().getFullYear();
-    const [isVisible, setIsVisible] = useState(false);
-    const { i18n } = useTranslation();
-    const language: SupportedLanguage = i18n.language.startsWith("pt") ? "pt" : "en";
-    const fullName = getProfileFullName(language);
-    const rightsLabel =
-        language === "pt" ? "Todos os direitos reservados." : "All rights reserved.";
-
-    useEffect(() => {
-        const handleScroll = () => {
-            setIsVisible(window.scrollY > 24);
-        };
-
-        handleScroll();
-        window.addEventListener("scroll", handleScroll, { passive: true });
-
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, []);
+    const { t, lang } = useLang();
+    const links = [
+        { label: "GitHub", href: profile.social.github },
+        { label: "LinkedIn", href: profile.social.linkedin },
+        ...(profile.social.lattes ? [{ label: "Lattes", href: profile.social.lattes }] : []),
+    ];
 
     return (
-        <footer
-            className={`relative z-10 px-4 pb-10 pt-6 transition-all duration-500 sm:px-6 ${
-                isVisible
-                    ? "translate-y-0 opacity-100"
-                    : "pointer-events-none translate-y-4 opacity-0"
-            }`}
-        >
-            <div className="mx-auto max-w-7xl border-t border-white/12 pt-6">
-                <div className="flex flex-col gap-4 text-xs uppercase tracking-[0.14em] text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-3">
-                        <span className="font-['Michroma'] text-sm text-white">
-                            {profile.initials}
-                        </span>
-                        <span>{fullName}</span>
-                    </div>
-
-                    <div className="flex flex-wrap gap-4 text-white/80">
-                        <a
-                            href={profile.social.github}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hover:text-[var(--accent)]"
-                        >
-                            GitHub
-                        </a>
-                        <a
-                            href={profile.social.linkedin}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hover:text-[var(--accent)]"
-                        >
-                            LinkedIn
-                        </a>
-                        <a
-                            href={profile.social.email}
-                            className="hover:text-[var(--accent)]"
-                        >
-                            Email
-                        </a>
-                    </div>
+        <footer className="border-t border-line">
+            <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-10 md:px-8">
+                <Signature size={34} />
+                <div className="flex flex-wrap justify-between gap-x-6 gap-y-3 font-mono text-xs text-graphite">
+                    <span>
+                        © {new Date().getFullYear()} {profile.legalName} ·{" "}
+                        {t("footer.version", {
+                            version: profile.version,
+                            date: formatDate(profile.lastUpdated, lang),
+                        })}
+                    </span>
+                    <span className="flex gap-5">
+                        {links.map((link) => (
+                            <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="link text-graphite hover:text-paper">
+                                {link.label}
+                            </a>
+                        ))}
+                    </span>
                 </div>
-
-                <p className="mt-4 text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                    {`(c) ${year} ${fullName}. ${rightsLabel}`}
-                </p>
             </div>
         </footer>
     );

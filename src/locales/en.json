@@ -1,227 +1,186 @@
 ﻿{
-  "header": {
+    "meta": {
+        "description": "Lucas Galvão, data engineer and researcher. Pipelines, warehouses and automations, and research on Transformer efficiency (quantization and pruning)."
+    },
     "nav": {
-      "home": "Home",
-      "projects": "Projects",
-      "experiences": "Experiences",
-      "contact": "Contact"
+        "main": "Main",
+        "home": "Home",
+        "research": "Research",
+        "projects": "Projects",
+        "publications": "Publications",
+        "experience": "Experience",
+        "contact": "Contact",
+        "cv": "CV",
+        "openMenu": "Open menu",
+        "closeMenu": "Close menu",
+        "switchLanguage": "Switch language to Portuguese",
+        "skip": "Skip to content"
     },
-    "button1": "View Projects",
-    "button2": "Download CV"
-  },
-  "hero": {
-    "title": "DATA ENGINEER AND ANALYST",
-    "description": "Engineering Complex Data Into Clear Decisions",
-    "button1": "View Projects",
-    "button2": "Download CV"
-  },
-  "projects": {
-    "title": "Projects",
-    "sources": {
-      "data": "Data Engineering",
-      "automation": "Automation",
-      "ai": "AI/Agents",
-      "research": "Research",
-      "systems": "Systems",
-      "personal": "Personal"
+    "footer": {
+        "version": "v{{version}} · last updated {{date}}"
     },
-    "filters": {
-      "all": "All"
+    "status": {
+        "production": "Production",
+        "research": "Research",
+        "prototype": "Prototype",
+        "done": "Done",
+        "proposal": "Proposal",
+        "public": "Public",
+        "private": "Private code · architecture only",
+        "nda": "Code not published",
+        "legend": "production · ongoing research · finished or prototype"
     },
-    "noImage": "Project Preview",
-    "buttons": {
-      "view": "View Details",
-      "offline": "Unavailable"
+    "category": {
+        "all": "All",
+        "research": "Research",
+        "data": "Data engineering",
+        "automation": "Automation",
+        "analytics": "Analytics & BI",
+        "academic": "Academic",
+        "tooling": "Tools"
     },
-    "event_driven_integration_api_on_gcp": {
-      "title": "Event-Driven Integration API on GCP",
-      "description": "Event-driven Flask integration API, containerized with Docker and deployed on Cloud Run (GCP), connecting CRM/ERP system workflows through secure webhooks."
+    "home": {
+        "eyebrow": "Data engineer · Researcher · Santos, BR",
+        "title": "I build the data systems a company runs on, and study why <em>faster</em> isn’t always faster.",
+        "lede": "Pipelines, warehouses and automations at Linus. Research on the computational efficiency of Transformers (quantization and pruning) at LPCIAD, Universidade Católica de Santos.",
+        "readResearch": "Read the research",
+        "seeWork": "See the work",
+        "now": "Now",
+        "updated": "updated {{date}}",
+        "researchEyebrow": "§1 · Research · ongoing",
+        "researchTitle": "Lower precision is not a speedup.",
+        "researchBody": "A careful benchmark of magnitude pruning and INT8 quantization on a single consumer GPU, from isolated attention operators up to OPT models with 6.7B parameters. The variants that got faster lost quality, and the ones that saved memory got slower. The paper argues these three have to be read together.",
+        "ongoing": "Ongoing",
+        "readCase": "Read the case study →",
+        "fig1Speed": "median prefill speedup",
+        "fig1Ppl": "perplexity change",
+        "fig1Baseline": "1.0× baseline",
+        "fig1Caption": "Dynamic INT8 blocks on OPT-6.7B: a real prefill speedup, paid for in model quality.",
+        "workEyebrow": "§2 · Selected work",
+        "workTitle": "Systems that run every day.",
+        "allProjects": "All projects →",
+        "toolboxEyebrow": "§3 · Toolbox",
+        "toolboxTitle": "What I reach for first.",
+        "recognitionEyebrow": "§4 · Recognition",
+        "allRecognition": "All publications and awards →"
     },
-    "fiscal_data_platform_emissions_product_analytics": {
-      "title": "Fiscal Data Platform for Emissions & Product Analytics",
-      "description": "Fiscal and product data platform on GCP (BigQuery) for large-scale ingestion, SKU modeling, and dashboard metrics for emissions and business analytics."
+    "research": {
+        "eyebrow": "Research / 2026 / undergraduate research · ongoing",
+        "paper": "Paper (PDF)",
+        "code": "Code",
+        "cite": "Cite",
+        "copied": "Copied",
+        "abstract": "Abstract",
+        "question": "Question",
+        "setup": "Setup",
+        "finding": "Finding",
+        "meaning": "What it means",
+        "fig2Caption": "Dynamic INT8 blocks on OPT-6.7B. Speed and quality move in opposite directions.",
+        "fig3Caption": "Every compressed variant of OPT-6.7B on one plot. Hover or focus a point for its 95% interval and memory.",
+        "speedupLabel": "median prefill speedup",
+        "pplLabel": "perplexity",
+        "notes": "Margin notes",
+        "note": "note {{n}}",
+        "lab": "Lab",
+        "advisor": "Advisor",
+        "period": "Period",
+        "earlier": "Earlier research"
     },
-    "legal_data_intelligence_platform": {
-      "title": "Legal Data Intelligence Platform",
-      "description": "End-to-end legal data platform with serverless ingestion, Dockerized processing stages, automated procedural event detection, and analytics dashboards."
+    "chart": {
+        "x": "prefill speedup vs FP16 (log scale)",
+        "y": "perplexity change",
+        "baseline": "baseline",
+        "slower": "slower",
+        "faster": "faster",
+        "ci": "95% CI",
+        "memory": "memory",
+        "showTable": "Show the data as a table",
+        "variant": "Variant",
+        "speedup": "Speedup",
+        "perplexity": "Perplexity",
+        "summary": "Scatter plot of six compression variants. Only dynamic INT8 and 2:4 pruning got faster than the baseline, and each of them raised perplexity; INT8 weight-only kept quality but ran 38 to 110 times slower."
     },
-    "crm_analytics_platform_dbt_data_vault": {
-      "title": "CRM Analytics Platform with DBT & Data Vault",
-      "description": "CRM data platform built with DBT and Data Vault, with analytics layers on GCP, governed dashboards, and data quality alerts to reduce operational divergence."
+    "projects": {
+        "eyebrow": "Index of work · 2023 → 2026",
+        "title": "Projects",
+        "lede": "Research, production systems and the tools I built along the way. Private work is described without code.",
+        "count": "{{shown}} / {{total}} projects",
+        "filter": "Filter projects",
+        "year": "Year",
+        "project": "Project",
+        "context": "Context",
+        "stack": "Stack",
+        "status": "Status"
     },
-    "enterprise_data_validation_framework": {
-      "title": "Enterprise Data Validation Framework",
-      "description": "Reusable validation and reconciliation framework across data sources to increase reliability, observability, and pipeline traceability."
+    "project": {
+        "back": "← Projects / case study",
+        "organization": "Organization",
+        "role": "Role",
+        "team": "Team",
+        "period": "Period",
+        "stack": "Stack",
+        "problem": "Problem",
+        "approach": "Approach",
+        "impact": "Impact",
+        "architecture": "Fig. 1",
+        "repo": "Code",
+        "demo": "Live",
+        "related": "Related",
+        "relatedAt": "Related systems at {{org}}",
+        "notFoundTitle": "That project isn’t here.",
+        "notFoundBody": "It may have been renamed. The full index is one click away."
     },
-    "documents_reader": {
-      "title": "Documents Reader",
-      "description": "Pipeline for foreign trade document processing with OCR, field extraction, and automated validation. Designed to reduce manual effort and increase operational reliability."
+    "publications": {
+        "eyebrow": "Publications · talks · awards",
+        "title": "On the record",
+        "lede": "Cited as GALVÃO, L. C.",
+        "ledeLattes": "The full list also lives on my <a>Lattes CV</a>.",
+        "fullPapers": "Full papers",
+        "abstracts": "Abstracts",
+        "talks": "Talks",
+        "awards": "Awards & competitions",
+        "caseStudy": "Case study",
+        "cite": "Cite",
+        "copied": "Copied",
+        "original": "Original title in Portuguese"
     },
-    "cotation_scraper": {
-      "title": "Cotation Scraper",
-      "description": "Automation for freight quote collection and comparison with daily orchestration, consolidated outputs, and scalable source expansion."
+    "experience": {
+        "eyebrow": "2022 → now",
+        "title": "Experience",
+        "lede": "From teaching kids to code, to analytics, to owning a company’s data platform.",
+        "cvEn": "CV · English",
+        "cvPt": "CV · Português",
+        "replay": "↺ replay",
+        "details": "Details",
+        "education": "Education"
     },
-    "ic_machine_learning": {
-      "title": "IC Machine Learning",
-      "description": "Academic project focused on machine learning experimentation and performance analysis to support modeling decisions."
+    "contact": {
+        "eyebrow": "Contact",
+        "title": "Pull up a chair.",
+        "lede": "Data problems, research ideas, a role you think I’d fit, or just a good question about Transformers. I read everything and reply within a few days.",
+        "email": "Email",
+        "linkedin": "LinkedIn",
+        "github": "GitHub",
+        "localTime": "Local time",
+        "name": "Name",
+        "message": "Message",
+        "privacy": "Sent straight to my inbox. Nothing is stored here.",
+        "send": "Send message",
+        "sending": "Sending…",
+        "success": "Sent. I’ll reply within a few days.",
+        "error": "It didn’t go through. Try again, or write to the email on the left.",
+        "validation": {
+            "nameMin": "At least 2 characters",
+            "nameMax": "At most 50 characters",
+            "emailInvalid": "That doesn’t look like an email",
+            "messageMin": "At least 5 characters",
+            "messageMax": "At most 1000 characters"
+        }
     },
-    "pcg_analise_de_dados": {
-      "title": "Energy Data Analysis",
-      "description": "Energy data analysis and comparison project with dashboarding, SQL workflows, and a React interface, using AWS components for delivery and decision support."
-    },
-    "codex_discord_gateway": {
-      "title": "Codex Discord Gateway",
-      "description": "Recent project focused on Discord-based integration and automation for technical productivity, flow control, and extensibility."
-    },
-    "aes_code_in_c": {
-      "title": "AES Code in C",
-      "description": "AES encryption implementation in C showcasing strong foundations in algorithms, memory handling, and low-level performance."
-    },
-    "lucas_personal_portfolio": {
-      "title": "Personal Portfolio",
-      "description": "This React + Vite portfolio presents projects, experience, and data engineering focus with route-based navigation and scalable case structure."
+    "notFound": {
+        "eyebrow": "404 · not found",
+        "title": "Nothing on this desk.",
+        "body": "The page you were looking for moved or never existed.",
+        "home": "Back to the start"
     }
-  },
-  "experiences": {
-    "mainTitle": "Experience, Education and Achievements",
-    "title": "Experience",
-    "mainStacks": "Main stacks",
-    "viewCompanyDetails": "View company details",
-    "backToExperiences": "<- Back to experiences",
-    "companyNotFoundTitle": "Company not found",
-    "companyNotFoundDescription": "The company slug could not be found.",
-    "website": "Website",
-    "totalPeriod": "Total period",
-    "location": "Location",
-    "employmentType": "Employment type",
-    "notProvided": "Not provided",
-    "careerTimeline": "Role timeline",
-    "linus_2026": {
-      "title": "Data Engineer",
-      "company": "Linus",
-      "period": "2026 - Present",
-      "description": "- Developed ETL/ELT pipelines integrating data from platforms such as Shopify, Omie, and Tiny ERP.\n- Modeled analytics layers in BigQuery for reliable reporting.\n- Built strategic dashboards for sales, marketing, and operations.\n- Deployed APIs and automations in Docker on GCP."
-    },
-    "excel_santos_2025": {
-      "title": "Data Engineer (Consulting)",
-      "company": "Excel Santos",
-      "period": "2025 - 2026",
-      "description": "- Automated maritime freight quote scraping with Python and Playwright.\n- Built data pipelines and Power BI dashboards integrated with SharePoint and Salesforce.\n- Modeled logistics and financial datasets for operational and commercial KPIs.\n- Integrated OpenAI API workflows and deployed services in Docker on Azure."
-    },
-    "cp_legal_claims_2024": {
-      "title": "Junior Data Engineer",
-      "company": "CP Legal Claims",
-      "period": "2024 - 2025",
-      "description": "- Automated legal journal scraping with AWS Lambda/S3.\n- Structured and queried unstructured data in MongoDB and BigQuery.\n- Built ELT pipelines with DBT and Data Vault standards.\n- Delivered dashboards and quality alerts to reduce manual rework."
-    },
-    "lecex_brasil_2023": {
-      "title": "Junior Data Analyst",
-      "company": "LECEX",
-      "period": "2023 - 2024",
-      "description": "- Developed financial and marketing dashboards to improve predictability.\n- Integrated data from multiple SQL sources into unified flows.\n- Built Python automations to accelerate analytics operations and remove repetitive work."
-    }
-  },
-  "education": {
-    "title": "Education",
-    "fatec_ads_2026": {
-      "title": "Bachelors Degree in Systems Analysis and Development",
-      "company": "Rubens Lara Faculty of Technology (FATEC)",
-      "period": "Expected graduation: 06/2026",
-      "description": "Evening program.",
-      "link": ""
-    },
-    "unisanta_cc_2026": {
-      "title": "Bachelors Degree in Computer Science",
-      "company": "Catholic University of Santos (UNISANTOS)",
-      "period": "Expected graduation: 06/2026",
-      "description": "Evening program.",
-      "link": ""
-    },
-    "unifesp_mestrado_redes_neurais_2027": {
-      "title": "Masters degree focused on Applied Neural Networks",
-      "company": "Federal University of São Paulo (UNIFESP)",
-      "period": "Planned start: 01/2027",
-      "description": "Research line within a FAPESP group focused on model generation through an integrated workflow with Full Waveform Inversion (FWI) for predicting geological CO2 storage targets.",
-      "link": ""
-    },
-    "usp_fisica_2023": {
-      "title": "Bachelors Degree in Physics",
-      "company": "University of São Paulo (USP)",
-      "period": "Interrupted in 10/2023",
-      "description": "Program interrupted during career transition.",
-      "link": ""
-    },
-    "usp_poli_mba_2027": {
-      "title": "MBA in Data Science & Analytics",
-      "company": "USP Poli",
-      "period": "01/2027 - 07/2028 (planned)",
-      "description": "Planned start in January 2027.",
-      "link": ""
-    }
-  },
-  "achievements": {
-    "title": "Achievements",
-    "seeAllOnLinkedIn": "View full profile on LinkedIn",
-    "seeCredential": "View reference",
-    "aws_cloud_foundations": {
-      "title": "AWS Academy Cloud Foundations",
-      "company": "Amazon Web Services / Credly",
-      "period": "Certification",
-      "description": "Cloud computing fundamentals certification.",
-      "link": "https://www.credly.com/badges/7d9a2cc8-d89c-474f-99b8-8f454a62461f/linked_in?t=sx1uqn"
-    },
-    "ada_data_science": {
-      "title": "Data Science Program",
-      "company": "ADA",
-      "period": "Complementary education",
-      "description": "Completed program focused on data science fundamentals and applied practice.",
-      "link": "https://www.linkedin.com/feed/update/urn:li:activity:7130369487496695808/"
-    },
-    "obi_2023": {
-      "title": "OBI - Qualified for 2nd phase",
-      "company": "Brazilian Olympiad in Informatics",
-      "period": "2023",
-      "description": "Qualified for the 2nd phase as the only participant from Santos and first in Baixada Santista.",
-      "link": ""
-    },
-    "sbc_regional_2024": {
-      "title": "Regional SBC Programming Marathon - Team Distinction",
-      "company": "Brazilian Computer Society",
-      "period": "2024",
-      "description": "My team was the best-performing among teams from smaller centers in the regional competition.",
-      "link": ""
-    },
-    "santo_scuderi_2024": {
-      "title": "3rd Place - Santo Scuderi Programming Marathon",
-      "company": "UNISANTA",
-      "period": "2024",
-      "description": "Podium finish in a university coding marathon focused on data structures, graphs, and optimization.",
-      "link": ""
-    }
-  },
-  "contact": {
-    "mainTitle": "Get in Touch",
-    "form": {
-      "title": "Lets Talk",
-      "description": "Open to opportunities, projects, and collaborations in data, automation, and software engineering.",
-      "name": "Name",
-      "email": "Email",
-      "message": "Type your message",
-      "submit": "Send",
-      "sending": "Sending...",
-      "success": "Message sent successfully!",
-      "error": "Error sending message. Please try again.",
-      "validation": {
-        "nameMin": "Name must be at least 2 characters",
-        "nameMax": "Name must be at most 50 characters",
-        "emailInvalid": "Please enter a valid email",
-        "messageMin": "Message must be at least 5 characters",
-        "messageMax": "Message must be at most 500 characters",
-        "error": "Please fix the form errors"
-      }
-    }
-  },
-  "footer": {
-    "text": "© 2026 Lucas Galvao. All rights reserved."
-  }
 }

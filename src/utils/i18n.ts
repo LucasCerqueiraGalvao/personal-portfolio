@@ -4,24 +4,23 @@ import LanguageDetector from "i18next-browser-languagedetector";
 import ptTranslation from "../locales/pt.json";
 import enTranslation from "../locales/en.json";
 
-i18n
-    // detect user language
-    // learn more: https://github.com/i18next/i18next-browser-languageDetector
-    .use(LanguageDetector)
-    // pass the i18n instance to react-i18next.
+i18n.use(LanguageDetector)
     .use(initReactI18next)
-    // init i18next
-    // for all options read: https://www.i18next.com/overview/configuration-options
     .init({
-        debug: true,
         fallbackLng: "en",
+        supportedLngs: ["en", "pt"],
+        nonExplicitSupportedLngs: true,
         interpolation: {
-            escapeValue: false, // not needed for react as it escapes by default
+            escapeValue: false,
         },
         resources: {
             en: { translation: enTranslation },
             pt: { translation: ptTranslation },
         },
     });
+
+i18n.on("languageChanged", (language) => {
+    document.documentElement.lang = language.startsWith("pt") ? "pt-BR" : "en";
+});
 
 export default i18n;

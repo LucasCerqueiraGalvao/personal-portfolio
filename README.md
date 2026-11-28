@@ -1,124 +1,62 @@
 # Personal Portfolio
 
-Personal portfolio repository.
+Portfólio de Lucas Galvão: engenharia de dados e pesquisa em eficiência de Transformers.
+Publicado em <https://lucascerqueiragalvao.github.io/personal-portfolio/>.
 
-## Visao Geral
+## Identidade (v3)
 
-- SPA com rotas principais (`/about`, `/work`, `/journey`, `/reach`)
-- Compatibilidade legada para (`/home`, `/projects`, `/experiences`, `/contact`)
-- Pagina dedicada por projeto (`/work/:slug`)
-- Internacionalizacao (PT/EN) com `i18next`
-- Conteudo orientado a dados via arquivos de configuracao
-- Ambientes Docker para desenvolvimento e producao
+"Luz vermelha num escritório escuro": o vermelho é luz, não tinta.
 
-## Stack
+| Token | Valor | Uso |
+|---|---|---|
+| `ink` | `#0A0707` | fundo |
+| `furniture` | `#140C0C` | superfícies, cards |
+| `glow` | `#330000` | luz rebatida (hover, gradientes) |
+| `signal` | `#FF0000` | LED: estado ativo, foco, ponto-chave (< 5% da tela) |
+| `paper` / `mist` / `graphite` | `#F2ECEA` / `#D9CFCD` / `#A8999A` | texto |
 
-- `React 19` + `TypeScript`
-- `Vite`
-- `React Router`
-- `i18next` / `react-i18next`
-- `Tailwind CSS`
-- `Framer Motion`
-- `Embla Carousel`
-- `Three.js` (`@react-three/fiber`, `@react-three/drei`)
+Fontes self-hosted via `@fontsource`: Newsreader (títulos), Inter (texto), JetBrains Mono (dados) e
+Great Vibes, usada **só** no monograma, na caixa de ferramentas e na capitular de um estudo de caso.
+Tokens e regras de movimento ficam em `src/index.css`.
 
-## Estrutura do Projeto
+## Rotas
 
-```text
-personal-portfolio/
-  public/
-    cv/
-    fonts/
-    images/
-      flags/
-      projects/
-  src/
-    components/
-    data/
-      profile.ts
-      projects.json
-      projectDetails.ts
-    locales/
-      pt.json
-      en.json
-    pages/
-    utils/
-      i18n.ts
-  Dockerfile
-  Dockerfile.dev
-  docker-compose.yml
-  nginx.conf
-```
+`/` · `/research` · `/projects` · `/projects/:slug` · `/experience` · `/publications` · `/contact`
 
-## Requisitos
+As rotas antigas (`/home`, `/work`, `/project/:slug`, `/experiences`, `/journey`, `/reach`) redirecionam.
+O GitHub Pages usa `public/404.html` + o script em `index.html` para deep links.
 
-- `Node.js` 20+
-- `npm` 10+
-- Docker + Docker Compose (opcional)
+## Conteúdo
 
-## Configuracao de Ambiente
+Todo o conteúdo é tipado (`src/content/types.ts`) e bilíngue (`{ pt, en }`); os JSON em `src/locales/` têm só os textos de interface.
 
-1. Crie o arquivo `.env` com base no exemplo:
+| Arquivo | O quê |
+|---|---|
+| `src/content/profile.ts` | nome, links, CVs, `lastUpdated` |
+| `src/content/now.ts` | bloco "Agora" da home e caixa de ferramentas |
+| `src/content/projects/*.ts` | um arquivo por projeto; a ordem do índice fica em `projects/index.ts` |
+| `src/content/experiences.ts` | linha do tempo profissional |
+| `src/content/education.ts` | formação |
+| `src/content/publications.ts` | artigos, resumos, apresentações e prêmios |
+| `src/content/research-data.ts` | números do benchmark OPT-6.7B usados no gráfico da pesquisa |
 
-```bash
-cp .env.example .env
-```
+**Novo projeto:** crie `src/content/projects/<slug>.ts` exportando um `Project` e adicione-o em `projects/index.ts`.
+Só `slug`, títulos, `kind`, `category`, `type`, `org`, `period`, `status`, `visibility` e `stack` são obrigatórios;
+seções vazias não aparecem. Use `draft: true` para deixar um projeto pronto para preencher: ele aparece em `npm run dev` e some do build.
 
-2. Defina a chave do Web3Forms:
+Projetos privados (`visibility: "private"` ou `"nda"`) nunca levam link de código nem dados internos
+(nomes de projeto GCP, IPs, e-mails, clientes).
 
-```env
-VITE_WEB3FORMS_ACCESS_KEY=your_web3forms_access_key_here
-```
-
-## Execucao Local
+## Desenvolvimento
 
 ```bash
 npm ci
-npm run dev
-```
-
-Aplicacao: `http://127.0.0.1:5173`
-
-## Docker
-
-### Desenvolvimento (hot reload)
-
-```bash
-docker compose up --build app-dev
-```
-
-Aplicacao: `http://127.0.0.1:5173`
-
-### Producao (build + nginx)
-
-```bash
-docker compose up --build app-prod
-```
-
-Aplicacao: `http://127.0.0.1:8080`
-
-O `nginx.conf` inclui fallback SPA para refresh direto em qualquer rota da aplicacao.
-
-## Scripts
-
-```bash
-npm run dev
-npm run build
+npm run dev       # http://localhost:5173
 npm run lint
-npm run preview
+npm run build     # tsc + vite, saída em dist/
+npm run preview   # simula o base path /personal-portfolio/
 ```
 
-## Gestao de Conteudo
+O deploy roda em `.github/workflows/pages.yml` a cada push na `main`.
 
-- Dados pessoais e links: `src/data/profile.ts`
-- Cards de projetos (ordem, imagem, tags): `src/data/projects.json`
-- Conteudo detalhado por projeto: `src/data/projectDetails.ts`
-- Traducoes: `src/locales/pt.json` e `src/locales/en.json`
-
-## Build de Producao
-
-```bash
-npm run build
-```
-
-Artefatos gerados em `dist/`.
+Docker continua disponível (`docker compose up --build app-dev` / `app-prod`).
