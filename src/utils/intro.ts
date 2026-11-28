@@ -1,7 +1,7 @@
 const STORAGE_KEY = "intro-played";
 
 /** Seconds the pen takes to write the L, and when and how long the disc flickers on after it. */
-export const WRITE_SECONDS = 1.9;
+export const WRITE_SECONDS = 1.35; // the length of the pencil take, so stroke and sound end together
 export const FLICKER_DELAY = WRITE_SECONDS + 0.1;
 export const FLICKER_SECONDS = 0.6;
 

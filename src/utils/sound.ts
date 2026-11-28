@@ -2,14 +2,15 @@ import { withBasePath } from "./withBasePath";
 
 /**
  * The site's sounds: a handful of short CC0 recordings (public/sounds, sources in CREDITS.md),
- * played through Web Audio at low volume. Pencil on paper while the L is written, the lamp as the
- * disc comes on, a paper rustle between pages, a light switch for the theme and a soft click on
- * presses. Silent until the visitor's first click or key (browsers require it) or when switched off.
+ * played through Web Audio at low volume: pencil on paper while the L is written, the lamp as the disc
+ * comes on, a book page turning between pages, a light switch for the theme and a soft click on presses. Muting and unmuting answer with
+ * two short tones (falling, rising), the one sound made here rather than recorded.
+ * Silent until the visitor's first click or key (browsers require it) or when switched off.
  */
 
 const STORAGE_KEY = "sound";
 const INTERACTIVE = "a, button, summary, [role='button']";
-const SAMPLES = ["pen", "lamp", "switch-on", "switch-off", "paper-1", "paper-2", "click"] as const;
+const SAMPLES = ["pen", "lamp", "switch-on", "switch-off", "page", "click"] as const;
 type Sample = (typeof SAMPLES)[number];
 
 let enabled = readPreference();
@@ -41,12 +42,44 @@ export function setSound(on: boolean) {
     } catch {
         // The choice just won't survive a reload.
     }
-    if (on) void audio()?.resume().catch(() => undefined);
-    else void ctx?.suspend().catch(() => undefined);
     listeners.forEach((listener) => listener());
+    if (on) {
+        const c = audio();
+        void c?.resume().then(() => cue(c, true), () => undefined);
+    } else if (ctx?.state === "running") {
+        // Let the mute tones finish before the audio sleeps.
+        const c = ctx;
+        cue(c, false);
+        window.setTimeout(() => {
+            if (!enabled) void c.suspend().catch(() => undefined);
+        }, 400);
+    }
 }
 
-/** The files are tiny (about 50 KB together), so they are fetched up front; decoding waits for the audio. */
+/** Two soft tones a fifth apart, rising to unmute and falling to mute. */
+function cue(c: AudioContext, up: boolean) {
+    if (!output) return;
+    const notes = up ? [740, 1109] : [1109, 740];
+    const soften = c.createBiquadFilter();
+    soften.type = "lowpass";
+    soften.frequency.value = 2600;
+    soften.connect(output);
+    notes.forEach((freq, index) => {
+        const at = c.currentTime + 0.01 + index * 0.075;
+        const osc = c.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        const gain = c.createGain();
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(0.09, at + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.16);
+        osc.connect(gain).connect(soften);
+        osc.start(at);
+        osc.stop(at + 0.2);
+    });
+}
+
+/** The files are tiny (about 35 KB together), so they are fetched up front; decoding waits for the audio. */
 function fetchFiles() {
     for (const name of SAMPLES) {
         if (files.has(name)) continue;
@@ -92,7 +125,10 @@ function audio(): AudioContext | null {
 type Playing = { source: AudioBufferSourceNode; gain: GainNode; at: number };
 
 /** Plays a sample now (or `delay` seconds from now) at a given volume; null if it cannot be heard yet. */
-async function play(name: Sample, { volume, delay = 0, rate = 1 }: { volume: number; delay?: number; rate?: number }): Promise<Playing | null> {
+async function play(
+    name: Sample,
+    { volume, delay = 0, rate = 1, offset = 0 }: { volume: number; delay?: number; rate?: number; offset?: number }
+): Promise<Playing | null> {
     const c = ctx?.state === "running" ? ctx : null;
     if (!c || !output) return null;
     const data = await buffer(c, name);
@@ -104,11 +140,10 @@ async function play(name: Sample, { volume, delay = 0, rate = 1 }: { volume: num
     gain.gain.value = volume;
     source.connect(gain).connect(output);
     const at = c.currentTime + Math.max(0, delay);
-    source.start(at);
+    source.start(at, offset);
     return { source, gain, at };
 }
 
-let paperTurn = 0;
 let switchOn = true;
 
 /** A press: a soft click. */
@@ -122,14 +157,13 @@ export function flip() {
     switchOn = !switchOn;
 }
 
-/** Between pages: a sheet of paper, two takes in turn so it never sounds looped. */
+/** Between pages: a short book page turning, its pitch nudged a little each time so it never sounds looped. */
 export function turnPage() {
-    paperTurn = (paperTurn + 1) % 2;
-    void play(paperTurn ? "paper-1" : "paper-2", { volume: 0.32, rate: 0.95 + Math.random() * 0.1 });
+    void play("page", { volume: 0.32, rate: 0.95 + Math.random() * 0.1 });
 }
 
 /**
- * The splash: pencil on paper while the L is written (faded in and out with the hand), then the lamp
+ * The splash: pencil on paper while the L is written, then the lamp
  * as the disc flickers on. If the browser is still waking the audio up (the corner L was just clicked)
  * it waits a moment; if the page may not make sound yet (first load, no click), it stays silent.
  * Returns a stop, for when the splash is skipped.
@@ -146,17 +180,9 @@ export function writeSignature(seconds: number, flickerAt: number): () => void {
         await Promise.all([buffer(c, "pen"), buffer(c, "lamp")]);
         // Too late to line up with the drawing: better silent than out of step.
         if (cancelled || elapsed() > 0.6) return;
-        const pen = await play("pen", { volume: 0.55 });
-        if (pen) {
-            const { gain, at } = pen;
-            const end = at + seconds - elapsed();
-            gain.gain.setValueAtTime(0, at);
-            gain.gain.linearRampToValueAtTime(0.55, at + 0.18);
-            gain.gain.setValueAtTime(0.55, end - 0.35);
-            gain.gain.linearRampToValueAtTime(0, end);
-            pen.source.stop(end + 0.05);
-            sounds.push(pen);
-        }
+        // The take is as long as the drawing; if it starts a little late, skip ahead to stay in step.
+        const pen = await play("pen", { volume: 0.6, offset: Math.min(elapsed(), seconds) });
+        if (pen) sounds.push(pen);
         const lamp = await play("lamp", { volume: 0.35, delay: flickerAt - elapsed() });
         if (lamp) sounds.push(lamp);
     };
