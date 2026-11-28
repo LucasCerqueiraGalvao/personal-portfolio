@@ -9,15 +9,19 @@ export const meetingCopilot: Project = {
     },
     kind: "personal",
     category: "tooling",
-    type: { pt: "Transcrição ao vivo + LLM", en: "Live transcription + LLM" },
+    type: { pt: "Ferramenta", en: "Tool" },
     org: { pt: "Pessoal", en: "Personal" },
     period: { start: "2026" },
     status: "done",
     visibility: "public",
-    stack: ["Python", "speech-to-text", "Codex"],
+    stack: ["Python", "speech-to-text", "LLM"],
+    visual: {
+        kind: "terminal",
+        lines: ["● listening (local)", "> “how would you design it?”", "  transcribing ...", "✓ suggestion ready"],
+    },
     approach: {
-        pt: "Captura o áudio da reunião, transcreve localmente em tempo real e sugere respostas com o Codex, sem mandar o áudio para a nuvem.",
-        en: "Captures meeting audio, transcribes it locally in real time and suggests answers with Codex, without sending audio to the cloud.",
+        pt: "Captura o áudio, transcreve na máquina e sugere respostas, sem mandar áudio para a nuvem.",
+        en: "Captures audio, transcribes on the machine and suggests answers, without sending audio to the cloud.",
     },
     links: { repo: "https://github.com/LucasCerqueiraGalvao/meeting-copilot" },
 };
@@ -26,8 +30,8 @@ export const codexDiscordGateway: Project = {
     slug: "codex-discord-gateway",
     title: "Codex Discord gateway",
     summary: {
-        pt: "Um bot do Discord que conversa com o Codex CLI rodando na minha máquina.",
-        en: "A Discord bot that talks to the Codex CLI running on my machine.",
+        pt: "Um bot do Discord que conversa com o Codex rodando na minha máquina.",
+        en: "A Discord bot that talks to the Codex running on my machine.",
     },
     kind: "personal",
     category: "tooling",
@@ -36,10 +40,14 @@ export const codexDiscordGateway: Project = {
     period: { start: "2026" },
     status: "done",
     visibility: "public",
-    stack: ["Python", "Discord", "faster-whisper"],
+    stack: ["Python", "Discord", "faster-whisper", "LLM"],
+    visual: {
+        kind: "terminal",
+        lines: ["> @codex fix the failing test", "  voice → faster-whisper", "  codex exec ...", "✓ 1 file changed, tests pass"],
+    },
     approach: {
-        pt: "Mensagens de texto e de voz (transcritas com faster-whisper) viram tarefas para o Codex CLI local, com as respostas voltando para o canal.",
-        en: "Text and voice messages (transcribed with faster-whisper) become tasks for the local Codex CLI, with replies posted back to the channel.",
+        pt: "Mensagens de texto e voz viram tarefas para o Codex local, e a resposta volta ao canal.",
+        en: "Text and voice messages become tasks for the local Codex, and the reply comes back to the channel.",
     },
     links: { repo: "https://github.com/LucasCerqueiraGalvao/codex-discord-gateway" },
 };
@@ -48,8 +56,8 @@ export const personalPortfolio: Project = {
     slug: "personal-portfolio",
     title: { pt: "Este site", en: "This site" },
     summary: {
-        pt: "React, TypeScript e um sistema visual próprio: luz vermelha num escritório escuro.",
-        en: "React, TypeScript and its own visual system: red light in a dark office.",
+        pt: "React, TypeScript e uma identidade própria: luz vermelha num escritório escuro.",
+        en: "React, TypeScript and its own identity: red light in a dark office.",
     },
     kind: "personal",
     category: "tooling",
@@ -59,9 +67,9 @@ export const personalPortfolio: Project = {
     status: "production",
     visibility: "public",
     stack: ["React", "TypeScript", "Tailwind CSS", "Vite"],
-    approach: {
-        pt: "Conteúdo tipado num só lugar, em português e inglês, com uma identidade desenhada antes do código: Newsreader, Inter, JetBrains Mono e um L em Great Vibes.",
-        en: "Typed content in one place, in Portuguese and English, with an identity designed before the code: Newsreader, Inter, JetBrains Mono and a Great Vibes L.",
+    visual: {
+        kind: "terminal",
+        lines: ["$ npm run build", "  tsc -b ......... ok", "  vite build ..... ok", "✓ deployed to GitHub Pages"],
     },
     links: { repo: "https://github.com/LucasCerqueiraGalvao/personal-portfolio" },
 };

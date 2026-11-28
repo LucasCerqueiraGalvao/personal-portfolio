@@ -118,3 +118,40 @@ export const awards: Award[] = [
         result: { pt: "2ª fase", en: "2nd phase" },
     },
 ];
+
+export type TechnicalProduction = {
+    year: number;
+    title: string;
+    kind: { pt: string; en: string };
+    project?: string;
+};
+
+export const technicalProduction: TechnicalProduction[] = [
+    {
+        year: 2026,
+        title: "Explora+ · Plataforma de Planejamento de Rotas Turísticas Personalizadas",
+        kind: { pt: "Software sem registro", en: "Unregistered software" },
+        project: "explora-plus",
+    },
+];
+
+export type EventParticipation = {
+    year: number;
+    name: string;
+};
+
+/** "Participação em eventos" from the Lattes CV, newest first. */
+export const events: EventParticipation[] = [
+    { year: 2026, name: "I Simpósio de Ciência de Dados das FATECs" },
+    { year: 2026, name: "Copa Primeiro Código · Escola Horizonte de Código" },
+    { year: 2026, name: "Desafio Python de Algoritmos · Python Academy" },
+    { year: 2025, name: "XVIII Maratona de Programação Santo Scuderi" },
+    { year: 2025, name: "IV Mostra de Atividades de Pesquisa (IV MAP) · UNISANTOS" },
+    { year: 2024, name: "III Mostra de Atividades de Pesquisa (III MAP) · UNISANTOS" },
+    { year: 2024, name: "XVII Maratona de Programação Santo Scuderi" },
+    { year: 2023, name: "XVIII EXATEC · Encontro de Ciências Exatas e Tecnologia" },
+    { year: 2023, name: "II Mostra de Atividades de Pesquisa (II MAP) · UNISANTOS" },
+    { year: 2023, name: "Olimpíada Brasileira de Informática (OBI)" },
+    { year: 2023, name: "XVI Maratona de Programação Santo Scuderi" },
+    { year: 2023, name: "Oficinas de iniciação à pesquisa · UNISANTOS (5)" },
+];

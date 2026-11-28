@@ -11,8 +11,8 @@ export const transformerEfficiency: Project = {
         en: "Pruning and INT8 measured together, from isolated operators up to OPT 6.7B, on one GPU.",
     },
     intro: {
-        pt: "Números menores e pesos zerados prometem Transformers mais rápidos. Este estudo testa essa promessa numa única GPU de consumo, de projeções lineares e atenção isoladas até modelos OPT completos. A quantização só de pesos reduziu memória e armazenamento, mas deixou as execuções mais lentas. As variantes que ficaram mais rápidas pagaram em qualidade. Eficiência precisa ser lida como qualidade, latência e recursos ao mesmo tempo.",
-        en: "Smaller numbers and zeroed weights promise faster Transformers. This study tests that promise on one consumer GPU, from isolated linear projections and attention up to full OPT models. Weight-only quantization cut memory and storage but made runs slower. The variants that did get faster paid for it in output quality. Efficiency has to be read as quality, latency and resources together.",
+        pt: "Números menores e pesos zerados prometem Transformers mais rápidos. Numa única GPU, de operadores isolados até o OPT-6.7B, a quantização só de pesos economizou memória mas ficou mais lenta, e o que ficou mais rápido pagou em qualidade.",
+        en: "Smaller numbers and zeroed weights promise faster Transformers. On one GPU, from isolated operators up to OPT-6.7B, weight-only quantization saved memory but ran slower, and what got faster paid in quality.",
     },
     kind: "research",
     category: "research",
@@ -22,7 +22,12 @@ export const transformerEfficiency: Project = {
     period: { start: "2026", end: null },
     status: "research",
     visibility: "public",
-    stack: ["PyTorch", "CUDA", "TorchAO"],
+    stack: ["Python", "PyTorch", "CUDA", "TorchAO"],
+    visual: { kind: "chart", variant: "scatter" },
+    metrics: [
+        { value: "1.756×", label: { pt: "ganho no prefill", en: "prefill speedup" } },
+        { value: "+165%", label: { pt: "perplexidade", en: "perplexity" } },
+    ],
     research: {
         authors: "L. C. Galvão, W. S. Oliveira",
         affiliation: "LPCIAD, Universidade Católica de Santos",
@@ -36,8 +41,8 @@ export const transformerEfficiency: Project = {
             en: "2nd place, Best Papers · I Simpósio de Ciência de Dados das FATECs, 2026",
         },
         question: {
-            pt: "Quando um formato numérico mais barato realmente deixa um Transformer mais barato de rodar? Pruning e quantização costumam ser reportados uma métrica por vez. Este trabalho mede erro numérico, velocidade, memória, armazenamento e qualidade de saída nos mesmos operadores e no mesmo hardware.",
-            en: "When does a cheaper number format actually make a Transformer cheaper to run? Pruning and quantization are usually reported one metric at a time. This work measures numerical error, speed, memory, storage and output quality on the same operators and the same hardware.",
+            pt: "Quando um formato numérico mais barato realmente deixa um Transformer mais barato de rodar?",
+            en: "When does a cheaper number format actually make a Transformer cheaper to run?",
         },
         setup: [
             { label: "Hardware", value: "NVIDIA RTX 4070 Ti SUPER · CUDA" },
@@ -59,12 +64,12 @@ export const transformerEfficiency: Project = {
             { label: "Frameworks", value: "NumPy · PyTorch · TensorFlow/Keras" },
         ],
         finding: {
-            pt: "Os blocos INT8 dinâmicos foram o caso mais claro. No OPT 6.7B chegaram a um ganho real na fase de prefill, e a perplexidade subiu muito. A precisão menor comprou tempo gastando qualidade.",
-            en: "Dynamic INT8 blocks were the clearest case. On OPT 6.7B they reached a real speedup in the prefill phase, and perplexity rose sharply. Lower precision bought time by spending quality.",
+            pt: "Blocos INT8 dinâmicos ganharam velocidade real no prefill do OPT-6.7B, e a perplexidade disparou.",
+            en: "Dynamic INT8 blocks gained real prefill speed on OPT-6.7B, and perplexity shot up.",
         },
         meaning: {
-            pt: "Escolher uma técnica de compressão é uma troca entre três coisas, não um número só. Um deploy que reporta só a memória economizada, ou só a velocidade, está escondendo as outras duas.",
-            en: "Choosing a compression technique is a three-way trade, not a single number. A deployment that only reports memory saved, or only reports speed, is hiding the other two.",
+            pt: "Compressão é uma troca entre qualidade, latência e memória; reportar só uma esconde as outras duas.",
+            en: "Compression trades quality, latency and memory; reporting only one hides the other two.",
         },
         citation:
             "GALVÃO, L. C.; OLIVEIRA, W. S. Eficiência Computacional em Operadores de Transformers: Comparação entre Quantização e Pruning. In: I Simpósio de Ciência de Dados das FATECs, 2026.",

@@ -2,27 +2,33 @@ import type { Project } from "../types";
 
 export const linusShippingEtl: Project = {
     slug: "linus-shipping-etl",
-    title: { pt: "ETL de custo e rastreio de fretes", en: "Shipping cost and tracking ETL" },
+    title: { pt: "Frete e rastreio em tempo real", en: "Shipping and tracking in real time" },
     summary: {
-        pt: "Eventos de transportadora chegando ao BigQuery conforme acontecem.",
+        pt: "Eventos da transportadora chegando ao BigQuery conforme acontecem.",
         en: "Carrier events landing in BigQuery as they happen.",
     },
     kind: "professional",
     category: "data",
     type: { pt: "ETL orientado a eventos", en: "Event-driven ETL" },
     org: "Linus",
+    company: "linus",
     role: { pt: "Engenheiro de Dados", en: "Data Engineer" },
     period: { start: "2026-08", end: null },
     status: "production",
     visibility: "private",
-    stack: ["Pub/Sub", "Cloud Run", "BigQuery", "Secret Manager"],
+    stack: ["Python", "Pub/Sub", "Cloud Run", "BigQuery", "GCP"],
+    visual: {
+        kind: "pipeline",
+        columns: [["Intelipost"], ["webhook", "Pub/Sub"], ["worker"], ["BigQuery"]],
+        highlight: "BigQuery",
+    },
     problem: {
-        pt: "Custo de frete e status de entrega ficavam presos no painel da plataforma de logística, sem cruzar com os pedidos.",
-        en: "Shipping cost and delivery status were stuck in the logistics platform’s panel, never joined with orders.",
+        pt: "Custo de frete e status de entrega presos no painel da plataforma.",
+        en: "Shipping cost and delivery status stuck in the platform’s panel.",
     },
     approach: {
-        pt: "Cada webhook da plataforma de logística entra por Pub/Sub e vira uma consulta à API num worker do Cloud Run. Frete cobrado, frete pago à transportadora, volumes e histórico de rastreio chegam ao warehouse ao lado dos pedidos.",
-        en: "Every webhook from the logistics platform arrives through Pub/Sub and becomes an API lookup in a Cloud Run worker. Freight charged, freight paid to the carrier, volumes and tracking history land in the warehouse next to the orders.",
+        pt: "Cada webhook vira uma consulta à API e grava frete, volumes e rastreio ao lado do pedido.",
+        en: "Every webhook becomes an API lookup that writes freight, volumes and tracking next to the order.",
     },
     related: ["linus-data-warehouse", "linus-accounting-close"],
 };

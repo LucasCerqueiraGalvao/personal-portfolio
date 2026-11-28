@@ -3,34 +3,30 @@ import type { EducationItem } from "./types";
 export const education: EducationItem[] = [
     {
         id: "masters",
-        period: { pt: "em preparação", en: "in preparation" },
+        period: { pt: "conclusão dez 2028", en: "completion dec 2028" },
         title: {
-            pt: "Mestrado · redes neurais e imageamento sísmico para armazenamento de CO₂",
-            en: "Master’s · neural networks and seismic imaging for CO₂ storage",
+            pt: "Mestrado · redes neurais para reconstrução sísmica",
+            en: "Master’s · neural networks for seismic reconstruction",
         },
-        school: { pt: "Grupo de pesquisa FAPESP", en: "FAPESP research group" },
+        school: "UNIFESP",
         note: {
-            pt: "Geração de modelos integrada a Full Waveform Inversion (FWI) para prever alvos de armazenamento geológico de CO₂.",
-            en: "Model generation integrated with Full Waveform Inversion (FWI) to predict geological CO₂ storage targets.",
+            pt: "Reconstrução conjunta de modelos de velocidade e fator de qualidade Q em meios viscoacústicos por rede neural convolucional.",
+            en: "Joint reconstruction of velocity and quality-factor Q models in viscoacoustic media with a convolutional neural network.",
         },
+        current: true,
+    },
+    {
+        id: "usp-esalq-mba",
+        period: { pt: "conclusão nov 2028", en: "completion nov 2028" },
+        title: { pt: "MBA em Engenharia de Software", en: "MBA in Software Engineering" },
+        school: "USP/Esalq",
         current: true,
     },
     {
         id: "unisantos-cs",
-        period: { pt: "2023 → dez 2026", en: "2023 → dec 2026" },
+        period: { pt: "2023 → jun 2026", en: "2023 → jun 2026" },
         title: { pt: "Bacharelado em Ciência da Computação", en: "BSc Computer Science" },
         school: "Universidade Católica de Santos (UNISANTOS)",
-        current: true,
-    },
-    {
-        id: "fatec-ads",
-        period: { pt: "2024 → dez 2026", en: "2024 → dec 2026" },
-        title: {
-            pt: "Tecnologia em Análise e Desenvolvimento de Sistemas",
-            en: "Systems Analysis and Development",
-        },
-        school: "FATEC Baixada Santista Rubens Lara",
-        current: true,
     },
     {
         id: "usp-physics",

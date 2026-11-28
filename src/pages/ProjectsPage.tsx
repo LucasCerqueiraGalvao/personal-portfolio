@@ -1,103 +1,80 @@
-import { Link, useSearchParams } from "react-router-dom";
-import { Led, StatusLabel } from "../components/ui/Status";
-import { PROJECT_CATEGORIES, projectHref, projects } from "../content/projects";
-import type { ProjectCategory } from "../content/types";
+import { AnimatePresence, motion } from "framer-motion";
+import { useSearchParams } from "react-router-dom";
+import { ProjectCard } from "../components/ProjectCard";
+import { matchesTech, projects, TECH_FILTERS, type TechFilterId } from "../content/projects";
 import { useLang } from "../hooks/useLang";
 import { usePageMeta } from "../hooks/usePageMeta";
-import { periodYear } from "../utils/format";
-
-const COLUMNS = "md:grid md:grid-cols-[56px_minmax(0,2.4fr)_minmax(0,1.1fr)_minmax(0,1.6fr)_150px] md:gap-5";
 
 function ProjectsPage() {
-    const { t, l } = useLang();
+    const { t } = useLang();
     const [params, setParams] = useSearchParams();
     usePageMeta(t("projects.title"), t("projects.lede"));
 
-    const requested = params.get("c");
-    const filter: ProjectCategory | "all" = PROJECT_CATEGORIES.includes(requested as ProjectCategory)
-        ? (requested as ProjectCategory)
-        : "all";
-    const rows = projects.filter((project) => filter === "all" || project.category === filter);
+    const requested = params.get("tech");
+    const filter = TECH_FILTERS.some((item) => item.id === requested) ? (requested as TechFilterId) : null;
+    const rows = filter ? projects.filter((project) => matchesTech(project, filter)) : projects;
 
-    function pick(category: ProjectCategory | "all") {
-        setParams(category === "all" ? {} : { c: category }, { replace: true, preventScrollReset: true });
+    function pick(id: TechFilterId | null) {
+        setParams(id ? { tech: id } : {}, { replace: true, preventScrollReset: true });
     }
 
+    const chips: { id: TechFilterId | null; label: string }[] = [
+        { id: null, label: t("projects.all") },
+        ...TECH_FILTERS.map((item) => ({ id: item.id, label: item.label })),
+    ];
+
     return (
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-5 pb-28 pt-16 md:px-8 md:pt-[88px]">
-            <header className="flex flex-wrap items-end justify-between gap-8">
-                <div className="flex max-w-[680px] flex-col gap-4">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 pb-24 pt-12 md:px-8 md:pt-16">
+            <header className="flex flex-wrap items-end justify-between gap-4">
+                <div className="flex flex-col gap-3">
                     <span className="eyebrow">{t("projects.eyebrow")}</span>
-                    <h1 className="m-0 font-display text-[44px] font-normal leading-[1.05] tracking-[-0.02em] md:text-[56px]">
+                    <h1 className="m-0 font-display text-[44px] font-normal leading-none tracking-[-0.02em] md:text-[56px]">
                         {t("projects.title")}
                     </h1>
-                    <p className="m-0 text-[17px] leading-[1.65] text-graphite">{t("projects.lede")}</p>
                 </div>
-                <span className="font-mono text-[13px] text-graphite" aria-live="polite">
+                <span className="font-mono text-xs text-graphite" aria-live="polite">
                     {t("projects.count", { shown: rows.length, total: projects.length })}
                 </span>
             </header>
 
-            <div role="group" aria-label={t("projects.filter")} className="flex flex-wrap gap-2">
-                {(["all", ...PROJECT_CATEGORIES] as const).map((category) => {
-                    const selected = category === filter;
+            <div
+                role="group"
+                aria-label={t("projects.filter")}
+                className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
+            >
+                {chips.map((chip) => {
+                    const selected = chip.id === filter;
                     return (
                         <button
-                            key={category}
+                            key={chip.id ?? "all"}
                             type="button"
                             aria-pressed={selected}
-                            onClick={() => pick(category)}
-                            className={`min-h-10 rounded-full border px-3.5 text-[13px] transition-colors duration-200 ${
-                                selected
-                                    ? "border-signal bg-furniture text-paper"
-                                    : "border-line-strong text-graphite hover:border-line-bold hover:text-paper"
+                            onClick={() => pick(chip.id)}
+                            className={`relative shrink-0 rounded-full px-3.5 py-1.5 font-mono text-xs transition-colors duration-200 ${
+                                selected ? "text-ink" : "text-mist hover:text-paper"
                             }`}
                         >
-                            {t(`category.${category}`)}
+                            {selected && (
+                                <motion.span
+                                    layoutId="tech-chip"
+                                    className="absolute inset-0 rounded-full bg-paper"
+                                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                                />
+                            )}
+                            {!selected && <span className="absolute inset-0 rounded-full border border-line-strong" />}
+                            <span className="relative">{chip.label}</span>
                         </button>
                     );
                 })}
             </div>
 
-            <div className="border-t border-line-strong">
-                <div className={`hidden border-b border-line px-2 py-3 font-mono text-[11px] uppercase tracking-[0.06em] text-graphite ${COLUMNS}`}>
-                    <span>{t("projects.year")}</span>
-                    <span>{t("projects.project")}</span>
-                    <span>{t("projects.context")}</span>
-                    <span>{t("projects.stack")}</span>
-                    <span>{t("projects.status")}</span>
-                </div>
-                <ul className="m-0 list-none p-0">
-                    {rows.map((project) => (
-                        <li key={project.slug}>
-                            <Link
-                                to={projectHref(project)}
-                                className={`row-hover flex flex-col gap-2 border-b border-line px-2 py-5 text-paper md:items-baseline md:py-[18px] ${COLUMNS}`}
-                            >
-                                <span className="font-mono text-[13px] text-graphite">
-                                    {periodYear(project.period)}
-                                    <span className="text-graphite md:hidden"> · {l(project.org)}</span>
-                                </span>
-                                <span className="flex flex-col gap-1">
-                                    <span className="font-display text-xl leading-[1.25]">{l(project.title)}</span>
-                                    <span className="text-[13px] text-graphite">
-                                        {l(project.type)}
-                                        {project.draft && " · draft"}
-                                    </span>
-                                </span>
-                                <span className="hidden text-sm text-mist md:inline">{l(project.org)}</span>
-                                <span className="font-mono text-xs leading-[1.6] text-graphite">{project.stack.join(" · ")}</span>
-                                <StatusLabel status={project.status} visibility={project.visibility} />
-                            </Link>
-                        </li>
+            <motion.div layout className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <AnimatePresence mode="popLayout">
+                    {rows.map((project, index) => (
+                        <ProjectCard key={project.slug} project={project} index={index} />
                     ))}
-                </ul>
-            </div>
-            <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-graphite">
-                <Led variant="on" /> {t("status.production")} <span aria-hidden="true">·</span>
-                <Led variant="ring" /> {t("status.research")} <span aria-hidden="true">·</span>
-                <Led variant="off" /> {l({ pt: "concluído, protótipo ou proposta", en: "finished, prototype or proposal" })}
-            </p>
+                </AnimatePresence>
+            </motion.div>
         </div>
     );
 }

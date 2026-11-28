@@ -13,27 +13,26 @@ export const now: NowItem[] = [
     {
         title: { pt: "Mestrado, em preparação", en: "Master’s, in preparation" },
         detail: {
-            pt: "Redes neurais + Full Waveform Inversion para armazenamento de CO₂. FAPESP.",
-            en: "Neural networks + Full Waveform Inversion for CO₂ storage. FAPESP.",
-        },
-    },
-    {
-        title: { pt: "Terminando duas graduações", en: "Finishing two degrees" },
-        detail: {
-            pt: "Ciência da Computação na UNISANTOS e ADS na FATEC. Dez 2026.",
-            en: "CS at UNISANTOS and Systems Analysis at FATEC. Dec 2026.",
+            pt: "U-Net para reconstruir velocidade e fator Q em meios viscoacústicos. UNIFESP.",
+            en: "A U-Net to rebuild velocity and quality factor Q in viscoacoustic media. UNIFESP.",
         },
     },
 ];
 
-/** Each tool gets its most recognisable letter (PyTorch is T, so it doesn't collide with Python). */
+/**
+ * Each tool gets its most recognisable letter: PyTorch is T so it doesn't collide with Python,
+ * and Spark is Sp so it doesn't collide with SQL. Ordered data → cloud → AI.
+ */
 export const toolbox: Tool[] = [
     { initial: "P", name: "Python" },
     { initial: "S", name: "SQL" },
     { initial: "B", name: "BigQuery" },
+    { initial: "A", name: "Airflow" },
+    { initial: "Sp", name: "Spark" },
+    { initial: "K", name: "Kafka" },
+    { initial: "d", name: "dbt" },
+    { initial: "G", name: "GCP" },
+    { initial: "D", name: "Docker" },
     { initial: "T", name: "PyTorch" },
     { initial: "C", name: "CUDA" },
-    { initial: "D", name: "Docker" },
-    { initial: "G", name: "GCP" },
-    { initial: "d", name: "dbt" },
 ];

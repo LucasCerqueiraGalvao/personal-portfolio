@@ -2,12 +2,12 @@ import { useState, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 const BASE =
-    "inline-flex min-h-11 items-center justify-center rounded-[2px] px-5 text-sm transition-colors duration-200 ease-out";
+    "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm transition-colors duration-200 ease-out";
 
 const VARIANTS = {
-    primary: `${BASE} bg-paper font-medium text-ink hover:bg-white`,
+    primary: `${BASE} bg-paper font-medium text-ink hover:opacity-85`,
     secondary: `${BASE} border border-line-bold text-paper hover:border-paper/60 hover:bg-furniture`,
-    quiet: "inline-flex min-h-9 items-center rounded-[2px] border border-line-strong px-3 font-mono text-xs text-graphite transition-colors duration-200 hover:border-line-bold hover:text-paper",
+    quiet: "inline-flex min-h-9 items-center rounded-full border border-line-strong px-3.5 font-mono text-xs text-graphite transition-colors duration-200 hover:border-line-bold hover:text-paper",
 } as const;
 
 type Variant = keyof typeof VARIANTS;

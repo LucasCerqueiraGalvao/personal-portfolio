@@ -2,10 +2,10 @@ import type { Project } from "../types";
 
 export const parallelStatistics: Project = {
     slug: "parallel-statistics",
-    title: { pt: "Estatística de três jeitos: sequencial, OpenMP e CUDA", en: "Statistics three ways: serial, OpenMP, CUDA" },
+    title: { pt: "Estatística em CPU e GPU", en: "Statistics on CPU and GPU" },
     summary: {
-        pt: "O mesmo cálculo em CPU, em várias threads e na GPU, medido lado a lado.",
-        en: "The same computation on one core, many threads and the GPU, measured side by side.",
+        pt: "O mesmo processamento de CSV em sequencial, OpenMP e CUDA, medido lado a lado.",
+        en: "The same CSV processing sequential, with OpenMP and with CUDA, measured side by side.",
     },
     kind: "academic",
     category: "academic",
@@ -16,8 +16,12 @@ export const parallelStatistics: Project = {
     status: "done",
     visibility: "private",
     stack: ["C++", "OpenMP", "CUDA"],
+    visual: {
+        kind: "terminal",
+        lines: ["$ ./bench dataset.csv", "  sequential .. 1.00×", "  openmp ×12 .. faster", "  cuda ........ fastest", "✓ resultados.csv"],
+    },
     approach: {
-        pt: "Um programa que lê qualquer CSV, classifica cada coluna como numérica ou categórica e calcula categorização, estatísticas e bootstrap. A mesma lógica roda sequencial, em várias threads com OpenMP e em CPU+GPU com CUDA, com benchmark de cada versão.",
-        en: "A program that reads any CSV, classifies each column as numeric or categorical, and runs categorization, statistics and a bootstrap. The same logic runs sequentially, multithreaded with OpenMP, and hybrid CPU+GPU with CUDA, benchmarking each version.",
+        pt: "Categorização, estatísticas e bootstrap em qualquer CSV, com benchmark de cada versão.",
+        en: "Categorization, statistics and a bootstrap on any CSV, benchmarking each version.",
     },
 };

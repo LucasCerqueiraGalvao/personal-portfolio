@@ -8,7 +8,7 @@ function NotFoundPage() {
     usePageMeta("404", t("notFound.body"));
 
     return (
-        <div className="bg-[radial-gradient(ellipse_40%_50%_at_50%_0%,rgb(51_0_0/0.7)_0%,rgb(10_7_7/0)_70%)]">
+        <div className="bg-[radial-gradient(ellipse_40%_50%_at_50%_0%,rgb(var(--glow-rgb)/var(--glow-bg))_0%,transparent_70%)]">
             <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-6 px-5 pb-40 pt-24 md:px-8 md:pt-32">
                 <span className="eyebrow inline-flex items-center gap-2.5">
                     <span aria-hidden="true" className="size-2 rounded-full border-[1.5px] border-signal" />

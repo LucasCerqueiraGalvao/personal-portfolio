@@ -1,20 +1,73 @@
-import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { ProjectCard } from "../components/ProjectCard";
+import { Led } from "../components/ui/Status";
 import { SpeedQualityChart } from "../components/research/SpeedQualityChart";
 import { ButtonLink, CopyButton } from "../components/ui/Buttons";
-import { Figure, SectionLabel } from "../components/ui/Figure";
-import { APP_ROUTES } from "../config/routes";
-import { earlierResearch, FLAGSHIP_RESEARCH_SLUG, getProject } from "../content/projects";
-import { KEY_VARIANT_ID, optVariants } from "../content/research-data";
+import { Figure } from "../components/ui/Figure";
+import { FLAGSHIP_RESEARCH_SLUG, getProject, projectHref, researchProjects } from "../content/projects";
+import type { Publication } from "../content/types";
+import { Link } from "react-router-dom";
+import { profile } from "../content/profile";
+import { events, publications, talks, technicalProduction } from "../content/publications";
 import { useLang } from "../hooks/useLang";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { formatPeriod } from "../utils/format";
+import { riseIn, stagger } from "../utils/motion";
 
-function NumberedHeading({ id, n, children }: { id: string; n: number; children: React.ReactNode }) {
+function RecordList({ title, rows }: { title: string; rows: { year: number; text: string; aside?: string }[] }) {
     return (
-        <h2 id={id} className="m-0 font-display text-[26px] font-normal md:text-[30px]">
-            <span className="mr-3.5 font-mono text-sm text-signal">{n}</span>
-            {children}
-        </h2>
+        <motion.section initial="hidden" whileInView="show" viewport={{ once: true }} variants={stagger(0.05)} className="flex flex-col">
+            <h3 className="eyebrow m-0 mb-3 font-normal">{title}</h3>
+            {rows.map((row) => (
+                <motion.div variants={riseIn} key={`${row.year}-${row.text}`} className="flex items-baseline gap-4 border-t border-line py-3">
+                    <span className="w-10 flex-none font-mono text-xs text-graphite">{row.year}</span>
+                    <span className="flex-1 text-sm text-paper">{row.text}</span>
+                    {row.aside && <span className="text-right text-xs text-graphite">{row.aside}</span>}
+                </motion.div>
+            ))}
+        </motion.section>
+    );
+}
+
+/** Bibliographic entry, Lattes style: year, title, authors and venue, with links on the side. */
+function PublicationRow({ publication }: { publication: Publication }) {
+    const { t, l, lang } = useLang();
+    const project = publication.project ? getProject(publication.project) : undefined;
+    const citation = `${publication.citation} ${publication.title}. ${l(publication.venue)}`;
+
+    return (
+        <motion.li variants={riseIn} className="flex flex-wrap gap-x-6 gap-y-3 border-t border-line py-5">
+            <span className="w-12 flex-none font-mono text-sm text-graphite">{publication.year}</span>
+            <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-graphite">
+                    {publication.type === "full-paper" ? t("publications.fullPaper") : t("publications.abstract")}
+                </span>
+                <span className="font-display text-lg leading-snug text-paper" lang="pt-BR">
+                    {publication.title}
+                </span>
+                {publication.gloss && lang === "en" && <span className="text-sm italic text-mist">{l(publication.gloss)}</span>}
+                <span className="text-xs leading-relaxed text-graphite">
+                    {publication.citation} {l(publication.venue)}
+                </span>
+                {publication.award && (
+                    <span className="inline-flex items-center gap-2 pt-1 font-mono text-[11px] uppercase text-paper">
+                        <Led variant="on" />
+                        {l(publication.award)}
+                    </span>
+                )}
+            </div>
+            <div className="flex items-start gap-2">
+                {project && (
+                    <Link
+                        to={projectHref(project)}
+                        className="inline-flex min-h-9 items-center rounded-full border border-line-strong px-3.5 font-mono text-xs text-paper transition-colors hover:border-paper/50"
+                    >
+                        {t("publications.caseStudy")} →
+                    </Link>
+                )}
+                <CopyButton text={citation} label={t("publications.cite")} copiedLabel={t("publications.copied")} />
+            </div>
+        </motion.li>
     );
 }
 
@@ -22,154 +75,184 @@ function ResearchPage() {
     const { t, l, lang } = useLang();
     const project = getProject(FLAGSHIP_RESEARCH_SLUG)!;
     const research = project.research!;
-    const key = optVariants.find((variant) => variant.id === KEY_VARIANT_ID)!;
     usePageMeta(t("nav.research"), l(project.summary));
 
+    const facts = [
+        { label: t("research.lab"), value: "LPCIAD · UNISANTOS" },
+        { label: t("research.advisor"), value: research.advisor ?? "" },
+        { label: t("research.period"), value: formatPeriod(project.period, lang) },
+    ];
+
     return (
-        <article className="mx-auto flex max-w-[1040px] flex-col gap-14 px-5 pb-28 pt-16 md:px-8 md:pt-[88px]">
-            <header className="flex max-w-[780px] flex-col gap-[22px]">
+        <motion.article
+            className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-5 pb-24 pt-12 md:px-8 md:pt-16"
+            initial="hidden"
+            animate="show"
+            variants={stagger(0.08)}
+        >
+            <motion.header variants={riseIn} className="flex flex-col gap-5">
                 <span className="eyebrow">{t("research.eyebrow")}</span>
-                <h1 className="m-0 font-display text-[36px] font-normal leading-[1.08] tracking-[-0.02em] text-balance md:text-[52px]">
+                <h1 className="m-0 max-w-4xl font-display text-[36px] font-normal leading-[1.08] tracking-[-0.02em] text-balance md:text-[52px]">
                     {l(project.title)}
                 </h1>
-                <div className="text-[15px] leading-[1.6] text-graphite">
-                    <span className="text-paper">{research.authors.split(",")[0]}</span>,
-                    {research.authors.split(",").slice(1).join(",")} ({l({ pt: "orientador", en: "advisor" })}) ·{" "}
-                    {l(research.affiliation)}
+                <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+                    {facts.map((fact) => (
+                        <div key={fact.label} className="flex flex-col gap-0.5">
+                            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-graphite">{fact.label}</span>
+                            <span className="text-sm text-paper">{fact.value}</span>
+                        </div>
+                    ))}
                 </div>
-                <div className="flex flex-wrap gap-2.5">
+                <div className="flex flex-wrap gap-2.5 pt-1">
                     {project.links?.paper && (
                         <ButtonLink to={project.links.paper} className="min-h-10 px-4 text-[13px]">
-                            {t("research.paper")}
-                        </ButtonLink>
-                    )}
-                    {project.links?.slides && (
-                        <ButtonLink to={project.links.slides} variant="secondary" className="min-h-10 px-4 text-[13px]">
-                            Slides
+                            {t("research.paper")} ↗
                         </ButtonLink>
                     )}
                     {project.links?.repo && (
                         <ButtonLink to={project.links.repo} variant="secondary" className="min-h-10 px-4 text-[13px]">
-                            {t("research.code")}
+                            {t("research.code")} ↗
                         </ButtonLink>
                     )}
                     <CopyButton text={research.citation} label={t("research.cite")} copiedLabel={t("research.copied")} />
                 </div>
-            </header>
+            </motion.header>
 
             {research.award && (
-                <div className="flex items-center gap-3.5 rounded-[3px] border border-signal/25 bg-furniture px-5 py-4">
-                    <span aria-hidden="true" className="size-2 flex-none rounded-full bg-signal shadow-[0_0_10px_rgb(255_0_0/0.8)]" />
-                    <span className="text-sm leading-normal">{l(research.award)}</span>
-                </div>
+                <motion.div variants={riseIn} className="flex items-center gap-3.5 rounded-[6px] border border-signal/30 bg-furniture px-5 py-4">
+                    <span aria-hidden="true" className="size-2 flex-none animate-pulse rounded-full bg-signal shadow-[0_0_10px_rgb(255_0_0/0.8)]" />
+                    <span className="text-sm">{l(research.award)}</span>
+                </motion.div>
             )}
 
-            <section aria-labelledby="h-abs" className="flex max-w-[680px] flex-col gap-3.5">
-                <SectionLabel id="h-abs">{t("research.abstract")}</SectionLabel>
-                <p className="drop-cap m-0 font-display text-[19px] leading-[1.6] md:text-[21px]">{l(project.intro!)}</p>
-            </section>
-
-            <div className="flex flex-wrap gap-14">
-                <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-12">
-                    <section aria-labelledby="h-q" className="flex flex-col gap-4">
-                        <NumberedHeading id="h-q" n={1}>
-                            {t("research.question")}
-                        </NumberedHeading>
-                        <p className="m-0 text-[17px] leading-[1.75] text-mist">{l(research.question)}</p>
-                    </section>
-
-                    <section aria-labelledby="h-s" className="flex flex-col gap-4">
-                        <NumberedHeading id="h-s" n={2}>
-                            {t("research.setup")}
-                        </NumberedHeading>
-                        <dl className="m-0 grid grid-cols-1 border-t border-line-strong sm:grid-cols-[160px_minmax(0,1fr)]">
-                            {research.setup.map((fact) => (
-                                <div key={l(fact.label)} className="contents">
-                                    <dt className="eyebrow pt-3 sm:border-b sm:border-line sm:py-3">{l(fact.label)}</dt>
-                                    <dd className="m-0 border-b border-line pb-3 pt-1 text-[15px] sm:py-3">{l(fact.value)}</dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </section>
-
-                    <section aria-labelledby="h-r" className="flex flex-col gap-5">
-                        <NumberedHeading id="h-r" n={3}>
-                            {t("research.finding")}
-                        </NumberedHeading>
-                        <p className="m-0 text-[17px] leading-[1.75] text-mist">{l(research.finding)}</p>
-                        <Figure number={2} caption={t("research.fig2Caption")}>
-                            <div className="grid grid-cols-2 gap-px border border-line bg-line">
-                                <div className="flex flex-col gap-1.5 bg-furniture p-5 md:p-7">
-                                    <span className="font-mono text-[32px] md:text-[44px]">{key.speedup.toFixed(3)}×</span>
-                                    <span className="text-[13px] text-graphite">{t("research.speedupLabel")}</span>
-                                </div>
-                                <div className="flex flex-col gap-1.5 bg-furniture p-5 md:p-7">
-                                    <span className="font-mono text-[32px] text-signal md:text-[44px]">+{Math.round(key.perplexity)}%</span>
-                                    <span className="text-[13px] text-graphite">{t("research.pplLabel")}</span>
-                                </div>
+            <motion.div variants={riseIn} className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+                <div className="flex flex-col gap-6">
+                    <p className="drop-cap m-0 font-display text-[19px] leading-[1.6] md:text-xl">{l(project.intro!)}</p>
+                    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-line bg-line">
+                        {project.metrics?.map((metric, index) => (
+                            <div key={metric.value} className="flex flex-col gap-1 bg-furniture p-5">
+                                <span className={`font-mono text-3xl md:text-4xl ${index === 1 ? "text-signal" : "text-paper"}`}>{metric.value}</span>
+                                <span className="text-xs text-graphite">{l(metric.label)}</span>
                             </div>
-                        </Figure>
-                        <Figure number={3} caption={t("research.fig3Caption")}>
-                            <SpeedQualityChart />
-                        </Figure>
-                    </section>
-
-                    <section aria-labelledby="h-c" className="flex flex-col gap-4">
-                        <NumberedHeading id="h-c" n={4}>
-                            {t("research.meaning")}
-                        </NumberedHeading>
-                        <p className="m-0 text-[17px] leading-[1.75] text-mist">{l(research.meaning)}</p>
-                    </section>
-
-                    <section aria-labelledby="h-cite" className="flex flex-col gap-3 border-t border-line-strong pt-7">
-                        <SectionLabel id="h-cite">{t("research.cite")}</SectionLabel>
-                        <p className="m-0 font-mono text-[13px] leading-[1.7] text-mist">{research.citation}</p>
-                    </section>
+                        ))}
+                    </div>
                 </div>
+                <Figure number={1} caption={t("research.fig3Caption")}>
+                    <SpeedQualityChart />
+                </Figure>
+            </motion.div>
 
-                <aside aria-label={t("research.notes")} className="flex min-w-0 flex-[1_1_220px] flex-col gap-7 md:pt-[60px]">
-                    {research.notes.map((note, index) => (
-                        <div
-                            key={index}
-                            className={`border-l pl-3.5 text-[13px] leading-[1.6] text-graphite ${index === 0 ? "border-signal" : "border-paper/20"}`}
-                        >
-                            <span className="font-mono text-paper">{t("research.note", { n: index + 1 })}</span>
-                            <br />
-                            {l(note)}
+            <motion.div variants={riseIn} className="grid gap-4 md:grid-cols-3">
+                {[
+                    { label: t("research.question"), text: l(research.question) },
+                    { label: t("research.finding"), text: l(research.finding) },
+                    { label: t("research.meaning"), text: l(research.meaning) },
+                ].map((block, index) => (
+                    <section key={block.label} className="flex flex-col gap-2 rounded-[6px] border border-line bg-furniture p-5">
+                        <h2 className="m-0 flex gap-2 font-mono text-[11px] font-normal uppercase tracking-[0.08em] text-graphite">
+                            <span className="text-signal">0{index + 1}</span>
+                            {block.label}
+                        </h2>
+                        <p className="m-0 text-[15px] leading-relaxed text-mist">{block.text}</p>
+                    </section>
+                ))}
+            </motion.div>
+
+            <motion.details variants={riseIn} className="group rounded-[6px] border border-line">
+                <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-mono text-xs uppercase tracking-[0.08em] text-graphite hover:text-paper [&::-webkit-details-marker]:hidden">
+                    {t("research.setup")}
+                    <span className="transition-transform duration-200 group-open:rotate-45">+</span>
+                </summary>
+                <dl className="m-0 grid border-t border-line px-5 py-2 sm:grid-cols-[160px_minmax(0,1fr)]">
+                    {research.setup.map((fact) => (
+                        <div key={l(fact.label)} className="contents">
+                            <dt className="eyebrow pt-3 sm:py-3">{l(fact.label)}</dt>
+                            <dd className="m-0 border-b border-line pb-3 pt-1 text-sm last:border-0 sm:py-3">{l(fact.value)}</dd>
                         </div>
                     ))}
-                    <dl className="m-0 flex flex-col gap-2 border-t border-line pt-[18px]">
-                        <dt className="font-mono text-[11px] uppercase text-graphite">{t("research.lab")}</dt>
-                        <dd className="m-0 text-sm">{l(research.lab ?? "")}</dd>
-                        <dt className="pt-2 font-mono text-[11px] uppercase text-graphite">{t("research.advisor")}</dt>
-                        <dd className="m-0 text-sm">{research.advisor}</dd>
-                        <dt className="pt-2 font-mono text-[11px] uppercase text-graphite">{t("research.period")}</dt>
-                        <dd className="m-0 font-mono text-sm">{formatPeriod(project.period, lang)}</dd>
-                    </dl>
-                </aside>
-            </div>
+                </dl>
+                <div className="flex flex-col gap-2 border-t border-line px-5 py-4">
+                    {research.notes.map((note, index) => (
+                        <p key={index} className="m-0 text-[13px] leading-relaxed text-graphite">
+                            <span className="mr-2 font-mono text-paper">{t("research.note", { n: index + 1 })}</span>
+                            {l(note)}
+                        </p>
+                    ))}
+                </div>
+            </motion.details>
 
-            <nav aria-labelledby="h-earlier" className="flex flex-col border-t border-line-strong pt-7">
-                <SectionLabel id="h-earlier" className="pb-3">
-                    {t("research.earlier")}
-                </SectionLabel>
-                {earlierResearch.map((item) => (
-                    <Link
-                        key={item.slug}
-                        to={APP_ROUTES.project(item.slug)}
-                        className="row-hover -mx-2 flex flex-wrap gap-6 border-b border-line px-2 py-3.5 text-paper"
-                    >
-                        <span className="w-12 font-mono text-[13px] text-graphite">{item.period.start.slice(0, 4)}</span>
-                        <span className="flex-1 text-[15px]">{l(item.title)}</span>
-                        {item.metrics?.[0] && (
-                            <span className="font-mono text-[13px] text-graphite">
-                                {l(item.metrics[0].label)} {item.metrics[0].value}
-                            </span>
-                        )}
-                    </Link>
-                ))}
-            </nav>
-        </article>
+            <section aria-labelledby="h-projects" className="flex flex-col gap-6 border-t border-line pt-12">
+                <div className="flex flex-col gap-2">
+                    <span className="eyebrow">{t("research.projectsEyebrow", { count: researchProjects.length + 1 })}</span>
+                    <h2 id="h-projects" className="m-0 font-display text-[32px] font-normal leading-none md:text-[40px]">
+                        {t("research.projects")}
+                    </h2>
+                </div>
+                <motion.div
+                    className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                    initial="hidden"
+                    whileInView="show"
+                    viewport={{ once: true, margin: "-40px" }}
+                    variants={stagger(0.06)}
+                >
+                    {researchProjects.map((item) => (
+                        <ProjectCard key={item.slug} project={item} compact />
+                    ))}
+                </motion.div>
+            </section>
+
+            <section id="publications" aria-labelledby="h-pubs" className="flex scroll-mt-28 flex-col gap-6 border-t border-line pt-12">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div className="flex flex-col gap-2">
+                        <span className="eyebrow">{t("research.recordEyebrow")}</span>
+                        <h2 id="h-pubs" className="m-0 font-display text-[32px] font-normal leading-none md:text-[40px]">
+                            {t("research.publications")}
+                        </h2>
+                    </div>
+                    <a href={profile.social.lattes} target="_blank" rel="noreferrer" className="link font-mono text-xs text-mist">
+                        {profile.citationName} · Lattes ↗
+                    </a>
+                </div>
+                <motion.ol
+                    className="m-0 flex list-none flex-col p-0"
+                    initial="hidden"
+                    whileInView="show"
+                    viewport={{ once: true, margin: "-40px" }}
+                    variants={stagger(0.06)}
+                >
+                    {[...publications]
+                        .sort((a, b) => b.year - a.year)
+                        .map((publication) => (
+                            <PublicationRow key={publication.id} publication={publication} />
+                        ))}
+                </motion.ol>
+
+                <div className="grid gap-10 pt-4 md:grid-cols-2">
+                    <RecordList
+                        title={t("research.talks")}
+                        rows={talks.map((talk) => ({ year: talk.year, text: l(talk.title), aside: talk.venue }))}
+                    />
+                    <div className="flex flex-col gap-10">
+                        <RecordList
+                            title={t("research.technical")}
+                            rows={technicalProduction.map((item) => ({ year: item.year, text: item.title, aside: l(item.kind) }))}
+                        />
+                        <details className="group">
+                            <summary className="eyebrow flex cursor-pointer list-none items-center justify-between border-b border-line pb-3 hover:text-paper [&::-webkit-details-marker]:hidden">
+                                {t("research.events", { count: events.length })}
+                                <span className="transition-transform duration-200 group-open:rotate-45">+</span>
+                            </summary>
+                            {events.map((event) => (
+                                <div key={`${event.year}-${event.name}`} className="flex items-baseline gap-4 border-b border-line py-2.5">
+                                    <span className="w-10 flex-none font-mono text-xs text-graphite">{event.year}</span>
+                                    <span className="text-sm text-mist">{event.name}</span>
+                                </div>
+                            ))}
+                        </details>
+                    </div>
+                </div>
+            </section>
+        </motion.article>
     );
 }
 

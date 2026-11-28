@@ -35,10 +35,86 @@
     }
 }
 
+/*
+ * Strength of the red "reflected light" behind things: page glows, illustration corners, card shadows.
+ * Raise or lower these two numbers to tune how present the red feels across the whole site.
+ */
+:root {
+    color-scheme: dark;
+    --glow-rgb: 51 0 0;
+    --glow-bg: 0.4;
+    --glow-shadow: 0.22;
+    /* The illustrations are dark "screens" in both themes, so their corner glow never changes. */
+    --glow-visual: 0.4;
+    /* Page background as channels, for gradients that fade into it. */
+    --ink-rgb: 10 7 7;
+}
+
+/*
+ * Light mode: the same office with the lights on. Paper becomes the ink and the red keeps its job
+ * as a signal, a touch darker so it still reads on a light page. Dark stays the default.
+ */
+:root[data-theme="light"] {
+    --color-ink: #f7f3f1;
+    --color-furniture: #ffffff;
+    --color-glow: #f6dcd8;
+    --color-signal: #e00000;
+    --color-paper: #1a1212;
+    --color-mist: #3e3434;
+    --color-graphite: #6b5f60;
+    --color-line: rgb(26 18 18 / 0.09);
+    --color-line-strong: rgb(26 18 18 / 0.15);
+    --color-line-bold: rgb(26 18 18 / 0.28);
+    /* On paper the red reads as light only when it is the bright red, very transparent. */
+    --glow-rgb: 255 0 0;
+    --glow-bg: 0.11;
+    --glow-shadow: 0.16;
+    --ink-rgb: 247 243 241;
+    color-scheme: light;
+}
+
+/* Theme switch: a slow cross-fade of the whole page instead of a cut. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 550ms;
+    animation-timing-function: ease-in-out;
+}
+
+/* Fallback for browsers without view transitions: every colour eases into the new theme. */
+.theme-fading,
+.theme-fading *,
+.theme-fading *::before,
+.theme-fading *::after {
+    transition:
+        background-color 500ms ease,
+        color 500ms ease,
+        border-color 500ms ease,
+        fill 500ms ease,
+        stroke 500ms ease,
+        box-shadow 500ms ease !important;
+}
+
+/* Islands that always stay dark, like a screen on the desk: the research chart. */
+.theme-dark {
+    --color-ink: #0a0707;
+    --color-furniture: #140c0c;
+    --color-glow: #330000;
+    --color-signal: #ff0000;
+    --color-paper: #f2ecea;
+    --color-mist: #d9cfcd;
+    --color-graphite: #a8999a;
+    --color-line: rgb(242 236 234 / 0.08);
+    --color-line-strong: rgb(242 236 234 / 0.14);
+    --color-line-bold: rgb(242 236 234 / 0.25);
+    color: var(--color-paper);
+}
+
 @layer base {
     html {
         background: var(--color-ink);
-        color-scheme: dark;
+        transition: background-color 300ms ease;
+        /* Short and long pages keep the same width, so fixed elements (the social icons) never shift. */
+        scrollbar-gutter: stable;
         -webkit-text-size-adjust: 100%;
     }
 
@@ -49,6 +125,7 @@
         color: var(--color-paper);
         font-family: var(--font-sans);
         -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
         -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
     }
@@ -109,7 +186,26 @@
     }
 
     .link-rule:hover {
-        color: #fff;
+        color: var(--color-signal);
+    }
+
+    /* Nav link: a thin red rule grows under it on hover and stays on the active page. */
+    .hover-rule::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -2px;
+        height: 1px;
+        background: var(--color-signal);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 220ms ease-out;
+    }
+
+    .hover-rule:hover::after,
+    .hover-rule[aria-current="page"]::after {
+        transform: scaleX(1);
     }
 
     /* Card hover: reflected red light, never a red fill. */
@@ -122,7 +218,7 @@
     .glow-hover:hover,
     .glow-hover:focus-visible {
         background-color: var(--color-furniture);
-        box-shadow: inset 0 0 80px rgb(51 0 0 / 0.9);
+        box-shadow: inset 0 0 80px rgb(var(--glow-rgb) / var(--glow-bg));
     }
 
     .row-hover {
@@ -163,7 +259,7 @@
         margin-top: 3px;
         border-radius: 999px;
         box-sizing: border-box;
-        border: 1.5px solid rgb(242 236 234 / 0.2);
+        border: 1.5px solid var(--color-line-bold);
         background: transparent;
         opacity: 0.6;
         transition:
@@ -203,7 +299,7 @@
         font-size: 15px;
         color: var(--color-paper);
         background: var(--color-ink);
-        border: 1px solid rgb(242 236 234 / 0.16);
+        border: 1px solid var(--color-line-strong);
         border-radius: 2px;
         padding: 13px 14px;
         transition:

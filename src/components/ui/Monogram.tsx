@@ -52,7 +52,7 @@ export function DiscG({ showG = true }: { showG?: boolean }) {
 export function Signature({ size = 34 }: { size?: number }) {
     return (
         <span aria-hidden="true" className="font-script leading-none text-paper" style={{ fontSize: size }}>
-            Lucas Galvão
+            Lucas Galvao
             <DiscG showG={size >= 32} />
         </span>
     );

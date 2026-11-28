@@ -53,7 +53,7 @@ const experiencesSeed: ExperienceCompany[] = [
             {
                 title: { pt: "Engenheiro de Dados", en: "Data Engineer" },
                 start: "2025-09",
-                end: "2026-04",
+                end: "2026-03",
                 summary: {
                     pt: "Scrapers de cotação de frete para quatro armadores com Playwright, Power BI sobre SharePoint e Salesforce, e extração de documentos de importação com LLM.",
                     en: "Freight-quote scrapers for four carriers with Playwright, Power BI on SharePoint and Salesforce, and import-document extraction with an LLM.",

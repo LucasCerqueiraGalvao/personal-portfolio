@@ -2,34 +2,27 @@ import type { Project } from "../types";
 
 export const exploraPlus: Project = {
     slug: "explora-plus",
-    title: { pt: "Explora+, planejador de roteiros turísticos", en: "Explora+ tourist route planner" },
+    title: "Explora+",
     summary: {
-        pt: "Roteiros personalizados a partir de dados geográficos abertos.",
-        en: "Personalized routes built from open geographic data.",
+        pt: "Roteiros turísticos personalizados a partir de dados geográficos abertos.",
+        en: "Personalized tourist routes built from open geographic data.",
     },
-    intro: {
-        pt: "Pesquisa e projeto dos dois últimos semestres de Ciência da Computação: uma plataforma que monta roteiros turísticos com OpenStreetMap, Nominatim, Overpass e OSRM, e um estudo de viabilidade para encaixar eventos geolocalizados nas rotas.",
-        en: "Research and capstone project from the last two semesters of Computer Science: a platform that builds tourist routes with OpenStreetMap, Nominatim, Overpass and OSRM, plus a feasibility study on fitting geolocated events into routes.",
-    },
-    kind: "academic",
-    category: "academic",
-    type: { pt: "App geográfico full-stack", en: "Full-stack geo app" },
+    kind: "research",
+    category: "research",
+    type: { pt: "Pesquisa aplicada · app geográfico", en: "Applied research · geo app" },
     org: "UNISANTOS",
     team: { pt: "Equipe de 5", en: "Team of 5" },
-    period: { start: "2026" },
-    status: "prototype",
+    period: { start: "2026", end: null },
+    status: "research",
     visibility: "private",
-    stack: ["Django", "PostGIS", "React Native", "OSRM"],
+    stack: ["Python", "Django", "PostGIS", "React Native", "Docker"],
+    visual: { kind: "app" },
     problem: {
-        pt: "Apps de turismo mostram pontos de interesse soltos; montar um dia que faça sentido, no tempo disponível, fica com o usuário.",
-        en: "Tourism apps list points of interest; fitting them into a day that makes sense, in the time available, is left to the user.",
+        pt: "Apps de turismo listam lugares, mas montar o dia fica com você.",
+        en: "Tourism apps list places, but planning the day is left to you.",
     },
     approach: {
-        pt: "Geocodificação e busca de pontos com dados abertos, roteamento com OSRM e personalização pelo perfil do usuário. A continuação avaliou proximidade espacial, horário e relevância para integrar eventos.",
-        en: "Geocoding and point search over open data, routing with OSRM and personalization by user profile. The follow-up evaluated spatial proximity, schedule and relevance to integrate events.",
-    },
-    impact: {
-        pt: "A viabilidade técnica foi documentada; os ganhos de experiência com eventos ainda não foram demonstrados experimentalmente.",
-        en: "Technical feasibility was documented; experience gains from events have not yet been shown experimentally.",
+        pt: "OpenStreetMap, Nominatim, Overpass e OSRM montam a rota pelo perfil e pelo tempo disponível.",
+        en: "OpenStreetMap, Nominatim, Overpass and OSRM build the route around your profile and time.",
     },
 };

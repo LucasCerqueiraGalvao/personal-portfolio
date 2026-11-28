@@ -49,16 +49,6 @@ export type Metric = {
     pending?: boolean;
 };
 
-export type ArchitectureColumn = {
-    label: Text;
-    nodes: { label: Text; highlight?: boolean }[];
-};
-
-export type Architecture = {
-    columns: ArchitectureColumn[];
-    caption: Text;
-};
-
 export type ProjectLinks = {
     repo?: string;
     demo?: string;
@@ -82,29 +72,41 @@ export type ResearchDetails = {
     notes: Text[];
 };
 
+/**
+ * Generated illustration for a project: drawn in the site's style, never with real data.
+ * Pipeline labels are short and language-neutral (system names).
+ */
+export type ProjectVisual =
+    | { kind: "pipeline"; columns: string[][]; highlight?: string }
+    | { kind: "dashboard" }
+    | { kind: "chart"; variant: "scatter" | "band" | "line" }
+    | { kind: "app" }
+    | { kind: "terminal"; lines: string[] }
+    | { kind: "cipher" };
+
 export type Project = {
     slug: string;
     title: Text;
-    /** One line, used on cards and in the index. */
+    /** One line, used on cards. */
     summary: Text;
-    /** Opening paragraph of the case study. */
+    /** Opening paragraph; only the research page uses it. */
     intro?: Text;
     kind: ProjectKind;
     category: ProjectCategory;
-    /** Short label under the title in the index, e.g. "Data warehouse". */
+    /** Short label, e.g. "Data warehouse". */
     type: Text;
     org: Text;
+    /** Slug of the company in experiences.ts, so the company page can list the project. */
+    company?: string;
     role?: Text;
     team?: Text;
     period: Period;
     status: ProjectStatus;
     visibility: ProjectVisibility;
     stack: string[];
-    /** Short mono line at the bottom of a home card. */
-    cardNote?: Text;
-    facts?: Fact[];
+    visual: ProjectVisual;
     metrics?: Metric[];
-    architecture?: Architecture;
+    /** Problem, solution and impact: two sentences at most each. */
     problem?: Text;
     approach?: Text;
     impact?: Text;

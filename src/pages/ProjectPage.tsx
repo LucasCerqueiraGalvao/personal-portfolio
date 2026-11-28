@@ -1,61 +1,18 @@
+import { motion } from "framer-motion";
 import { Link, Navigate, useParams } from "react-router-dom";
+import { ProjectCard } from "../components/ProjectCard";
 import { ButtonLink } from "../components/ui/Buttons";
-import { Figure, SectionLabel } from "../components/ui/Figure";
 import { Badge } from "../components/ui/Status";
-import { statusLed } from "../utils/status";
+import { ProjectVisual } from "../components/visuals/ProjectVisual";
 import { APP_ROUTES } from "../config/routes";
-import { FLAGSHIP_RESEARCH_SLUG, getProject, projectHref } from "../content/projects";
-import type { Architecture, Fact, Project } from "../content/types";
+import { experiences } from "../content/experiences";
+import { FLAGSHIP_RESEARCH_SLUG, getProject, TECH_FILTERS } from "../content/projects";
+import type { Project } from "../content/types";
 import { useLang } from "../hooks/useLang";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { formatPeriod } from "../utils/format";
-
-function useFacts(project: Project): Fact[] {
-    const { lang } = useLang();
-    if (project.facts) return project.facts;
-
-    return [
-        { label: { pt: "Organização", en: "Organization" }, value: project.org },
-        ...(project.role ? [{ label: { pt: "Papel", en: "Role" }, value: project.role }] : []),
-        ...(project.team ? [{ label: { pt: "Equipe", en: "Team" }, value: project.team }] : []),
-        { label: { pt: "Período", en: "Period" }, value: formatPeriod(project.period, lang), mono: true },
-        { label: "Stack", value: project.stack.join(" · ") },
-    ];
-}
-
-function ArchitectureDiagram({ architecture }: { architecture: Architecture }) {
-    const { l } = useLang();
-
-    return (
-        <div className="flex flex-col gap-5 rounded-[4px] border border-line bg-furniture p-6 md:flex-row md:items-stretch md:p-9">
-            {architecture.columns.map((column, index) => (
-                <div key={l(column.label)} className="contents">
-                    {index > 0 && (
-                        <div aria-hidden="true" className="flex flex-none items-center justify-center font-mono text-graphite md:w-6">
-                            <span className="md:hidden">↓</span>
-                            <span className="hidden md:inline">→</span>
-                        </div>
-                    )}
-                    <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-                        <span className="pb-1 font-mono text-[11px] uppercase text-graphite">{l(column.label)}</span>
-                        {column.nodes.map((node) => (
-                            <div
-                                key={l(node.label)}
-                                className={`border px-3.5 py-3 text-sm ${
-                                    node.highlight
-                                        ? "border-signal shadow-[0_0_0_3px_rgb(255_0_0/0.12)]"
-                                        : "border-paper/[0.18]"
-                                }`}
-                            >
-                                {l(node.label)}
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            ))}
-        </div>
-    );
-}
+import { riseIn, stagger } from "../utils/motion";
+import { statusLed } from "../utils/status";
 
 function ProjectPage() {
     const { slug } = useParams<{ slug: string }>();
@@ -67,135 +24,141 @@ function ProjectPage() {
 }
 
 function CaseStudy({ project }: { project: Project }) {
-    const { t, l } = useLang();
-    const facts = useFacts(project);
+    const { t, l, lang } = useLang();
     usePageMeta(l(project.title), l(project.summary));
 
-    const visibility =
-        project.visibility === "public" ? (
-            <Badge variant="off">{t("status.public")}</Badge>
-        ) : (
-            <Badge variant="off">{t(`status.${project.visibility}`)}</Badge>
-        );
-    const body = [
+    const company = experiences.find((item) => item.slug === project.company);
+    const blocks = [
         { id: "problem", text: project.problem },
         { id: "approach", text: project.approach },
         { id: "impact", text: project.impact },
-    ].filter((section) => section.text);
+    ].filter((block) => block.text);
     const related = (project.related ?? []).map(getProject).filter((item): item is Project => Boolean(item));
+    const links = [
+        project.links?.demo && { href: project.links.demo, label: t("project.demo") },
+        project.links?.paper && { href: project.links.paper, label: "PDF" },
+        project.links?.repo && { href: project.links.repo, label: t("project.repo") },
+    ].filter((link): link is { href: string; label: string } => Boolean(link));
 
     return (
-        <article className="mx-auto flex max-w-[1200px] flex-col gap-14 px-5 pb-28 pt-14 md:px-8 md:pt-20">
-            <header className="flex flex-wrap items-end gap-12">
-                <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
-                    <Link to={APP_ROUTES.projects} className="eyebrow hover:text-paper">
-                        {t("project.back")}
-                    </Link>
-                    <h1 className="m-0 font-display text-[38px] font-normal leading-[1.06] tracking-[-0.02em] text-balance md:text-[54px]">
-                        {l(project.title)}
-                    </h1>
-                    <p className={`m-0 max-w-[660px] text-lg leading-[1.65] text-graphite ${project.intro ? "drop-cap" : ""}`}>
-                        {l(project.intro ?? project.summary)}
-                    </p>
-                </div>
-                <div className="flex flex-[1_1_280px] flex-col items-start gap-2.5">
-                    <Badge variant={statusLed(project.status)}>{t(`status.${project.status}`)}</Badge>
-                    {visibility}
-                    {(project.links?.repo || project.links?.demo || project.links?.paper) && (
-                        <div className="flex flex-wrap gap-2 pt-2">
-                            {project.links?.demo && (
-                                <ButtonLink to={project.links.demo} className="min-h-10 px-4 text-[13px]">
-                                    {t("project.demo")} ↗
-                                </ButtonLink>
-                            )}
-                            {project.links?.paper && (
-                                <ButtonLink to={project.links.paper} variant="secondary" className="min-h-10 px-4 text-[13px]">
-                                    PDF ↗
-                                </ButtonLink>
-                            )}
-                            {project.links?.repo && (
-                                <ButtonLink to={project.links.repo} variant="secondary" className="min-h-10 px-4 text-[13px]">
-                                    {t("project.repo")} ↗
-                                </ButtonLink>
-                            )}
+        <motion.article
+            className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-5 pb-24 pt-10 md:px-8 md:pt-14"
+            initial="hidden"
+            animate="show"
+            variants={stagger(0.08)}
+        >
+            <motion.div variants={riseIn} className="flex flex-col gap-4">
+                <Link to={company ? APP_ROUTES.company(company.slug) : APP_ROUTES.projects} className="eyebrow self-start hover:text-paper">
+                    ← {company ? company.name : t("nav.projects")}
+                </Link>
+                <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+                    <div className="flex flex-col gap-5">
+                        <h1 className="m-0 font-display text-[40px] font-normal leading-[1.05] tracking-[-0.02em] text-balance md:text-[52px]">
+                            {l(project.title)}
+                        </h1>
+                        <p className="m-0 text-lg leading-relaxed text-graphite">{l(project.summary)}</p>
+                        <div className="flex flex-wrap gap-2">
+                            <Badge variant={statusLed(project.status)}>{t(`status.${project.status}`)}</Badge>
+                            {project.visibility !== "public" && <Badge variant="off">{t(`status.${project.visibility}`)}</Badge>}
                         </div>
-                    )}
-                </div>
-            </header>
-
-            <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-px border border-line bg-line">
-                {facts.map((fact) => (
-                    <div key={l(fact.label)} className="flex flex-col gap-1.5 bg-ink px-5 py-[18px]">
-                        <dt className="font-mono text-[11px] uppercase text-graphite">{l(fact.label)}</dt>
-                        <dd className={`m-0 text-[15px] ${fact.mono ? "font-mono" : ""}`}>{l(fact.value)}</dd>
+                        <dl className="m-0 flex flex-wrap gap-x-8 gap-y-3 pt-1">
+                            {[
+                                { label: t("project.organization"), value: l(project.org) },
+                                project.role && { label: t("project.role"), value: l(project.role) },
+                                project.team && { label: t("project.team"), value: l(project.team) },
+                                { label: t("project.period"), value: formatPeriod(project.period, lang) },
+                            ]
+                                .filter((item): item is { label: string; value: string } => Boolean(item))
+                                .map((item) => (
+                                    <div key={item.label} className="flex flex-col gap-1">
+                                        <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-graphite">{item.label}</dt>
+                                        <dd className="m-0 text-sm text-paper">{item.value}</dd>
+                                    </div>
+                                ))}
+                        </dl>
                     </div>
-                ))}
-            </dl>
+                    <div className="overflow-hidden rounded-[8px] border border-line shadow-[0_30px_80px_-40px_rgb(255_0_0/var(--glow-shadow))]">
+                        <ProjectVisual visual={project.visual} />
+                    </div>
+                </div>
+            </motion.div>
 
             {project.metrics && project.metrics.length > 0 && (
-                <div className="grid grid-cols-2 gap-6 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
+                <motion.div variants={riseIn} className="grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-line bg-line md:grid-cols-4">
                     {project.metrics.map((metric, index) => (
-                        <div
-                            key={l(metric.label)}
-                            className={`flex flex-col gap-1.5 border-t pt-4 ${index === 0 ? "border-signal" : "border-paper/20"}`}
-                        >
-                            <span className={`font-mono text-[36px] md:text-[44px] ${metric.pending ? "text-graphite" : ""}`}>
-                                {metric.value}
-                            </span>
-                            <span className="text-sm text-graphite">{l(metric.label)}</span>
+                        <div key={l(metric.label)} className="flex flex-col gap-1 bg-ink p-5">
+                            <span className={`font-mono text-3xl md:text-4xl ${index === 0 ? "text-signal" : "text-paper"}`}>{metric.value}</span>
+                            <span className="text-xs text-graphite">{l(metric.label)}</span>
                         </div>
                     ))}
-                </div>
+                </motion.div>
             )}
 
-            {project.architecture && (
-                <Figure number={1} caption={l(project.architecture.caption)}>
-                    <ArchitectureDiagram architecture={project.architecture} />
-                </Figure>
-            )}
-
-            {body.length > 0 && (
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-10">
-                    {body.map((section) => (
-                        <section key={section.id} aria-labelledby={`h-${section.id}`} className="flex flex-col gap-3">
-                            <SectionLabel id={`h-${section.id}`}>{t(`project.${section.id}`)}</SectionLabel>
-                            <p className="m-0 text-base leading-[1.7] text-mist">{l(section.text!)}</p>
+            {blocks.length > 0 && (
+                <motion.div variants={riseIn} className="grid gap-4 md:grid-cols-3">
+                    {blocks.map((block, index) => (
+                        <section key={block.id} className="flex flex-col gap-2 rounded-[6px] border border-line bg-furniture p-5">
+                            <h2 className="m-0 flex items-center gap-2 font-mono text-[11px] font-normal uppercase tracking-[0.08em] text-graphite">
+                                <span className="text-signal">0{index + 1}</span>
+                                {t(`project.${block.id}`)}
+                            </h2>
+                            <p className="m-0 text-[15px] leading-relaxed text-mist">{l(block.text!)}</p>
                         </section>
                     ))}
-                </div>
+                </motion.div>
             )}
 
-            {related.length > 0 && (
-                <nav aria-labelledby="h-related" className="flex flex-col border-t border-line-strong pt-7">
-                    <SectionLabel id="h-related" className="pb-3">
-                        {project.kind === "professional"
-                            ? t("project.relatedAt", { org: l(project.org) })
-                            : t("project.related")}
-                    </SectionLabel>
-                    {related.map((item) => (
-                        <Link
-                            key={item.slug}
-                            to={projectHref(item)}
-                            className="row-hover -mx-2 flex flex-wrap gap-x-6 gap-y-1 border-b border-line px-2 py-3.5 text-paper"
-                        >
-                            <span className="flex-1 text-[15px]">
-                                {l(item.title)} <span className="text-graphite">· {l(item.summary)}</span>
+            <motion.div variants={riseIn} className="flex flex-wrap items-center justify-between gap-4 border-y border-line py-5">
+                <div className="flex flex-wrap gap-1.5">
+                    {project.stack.map((tech) => {
+                        const filter = TECH_FILTERS.find((item) => (item.match as readonly string[]).includes(tech));
+                        const chip = "rounded-full border border-line-strong px-3 py-1 font-mono text-xs text-mist";
+                        return filter ? (
+                            <Link
+                                key={tech}
+                                to={`${APP_ROUTES.projects}?tech=${filter.id}`}
+                                className={`${chip} transition-colors hover:border-paper/50 hover:text-paper`}
+                            >
+                                {tech}
+                            </Link>
+                        ) : (
+                            <span key={tech} className={chip}>
+                                {tech}
                             </span>
-                            <span className="font-mono text-xs text-graphite">{item.stack.slice(0, 3).join(" · ")}</span>
-                        </Link>
-                    ))}
-                </nav>
+                        );
+                    })}
+                </div>
+                {links.length > 0 && (
+                    <div className="flex gap-2">
+                        {links.map((link) => (
+                            <ButtonLink key={link.href} to={link.href} variant="secondary" className="min-h-10 px-4 text-[13px]">
+                                {link.label} ↗
+                            </ButtonLink>
+                        ))}
+                    </div>
+                )}
+            </motion.div>
+
+            {related.length > 0 && (
+                <motion.section variants={riseIn} className="flex flex-col gap-5">
+                    <h2 className="eyebrow m-0 font-normal">{t("project.related")}</h2>
+                    <motion.div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }} variants={stagger(0.06)}>
+                        {related.slice(0, 3).map((item) => (
+                            <ProjectCard key={item.slug} project={item} compact />
+                        ))}
+                    </motion.div>
+                </motion.section>
             )}
-        </article>
+        </motion.article>
     );
 }
 
 function ProjectNotFound() {
     const { t } = useLang();
-    usePageMeta(t("notFound.eyebrow"), t("project.notFoundBody"));
+    usePageMeta("404", t("project.notFoundBody"));
 
     return (
-        <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-6 px-5 pb-32 pt-24 md:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-col items-start gap-6 px-5 pb-32 pt-24 md:px-8">
             <span className="eyebrow">404</span>
             <h1 className="m-0 font-display text-[44px] font-normal leading-[1.05]">{t("project.notFoundTitle")}</h1>
             <p className="m-0 text-[17px] text-graphite">{t("project.notFoundBody")}</p>

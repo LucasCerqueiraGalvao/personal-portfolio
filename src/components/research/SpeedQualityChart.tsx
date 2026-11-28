@@ -39,7 +39,7 @@ export function SpeedQualityChart() {
 
     return (
         <div className="flex flex-col gap-3">
-            <div className="relative rounded-[3px] border border-line bg-furniture p-3 sm:p-5">
+            <div className="theme-dark relative rounded-[3px] border border-line bg-furniture p-3 sm:p-5">
                 <svg
                     viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
                     className="block h-auto w-full"

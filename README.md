@@ -21,9 +21,9 @@ Tokens e regras de movimento ficam em `src/index.css`.
 
 ## Rotas
 
-`/` · `/research` · `/projects` · `/projects/:slug` · `/experience` · `/publications` · `/contact`
+`/` · `/projects` · `/projects/:slug` · `/research` (com publicações e registro do Lattes) · `/experience` · `/experience/:slug` · `/contact`
 
-As rotas antigas (`/home`, `/work`, `/project/:slug`, `/experiences`, `/journey`, `/reach`) redirecionam.
+As rotas antigas (`/home`, `/work`, `/project/:slug`, `/experiences`, `/journey`, `/reach`, `/publications`) redirecionam.
 O GitHub Pages usa `public/404.html` + o script em `index.html` para deep links.
 
 ## Conteúdo
@@ -33,15 +33,15 @@ Todo o conteúdo é tipado (`src/content/types.ts`) e bilíngue (`{ pt, en }`); 
 | Arquivo | O quê |
 |---|---|
 | `src/content/profile.ts` | nome, links, CVs, `lastUpdated` |
-| `src/content/now.ts` | bloco "Agora" da home e caixa de ferramentas |
-| `src/content/projects/*.ts` | um arquivo por projeto; a ordem do índice fica em `projects/index.ts` |
+| `src/content/now.ts` | caixa de ferramentas (iniciais cursivas) |
+| `src/content/projects/*.ts` | projetos (ilustração em `visual`, empresa em `company`); ordem e filtros de tecnologia em `projects/index.ts` |
 | `src/content/experiences.ts` | linha do tempo profissional |
 | `src/content/education.ts` | formação |
 | `src/content/publications.ts` | artigos, resumos, apresentações e prêmios |
 | `src/content/research-data.ts` | números do benchmark OPT-6.7B usados no gráfico da pesquisa |
 
 **Novo projeto:** crie `src/content/projects/<slug>.ts` exportando um `Project` e adicione-o em `projects/index.ts`.
-Só `slug`, títulos, `kind`, `category`, `type`, `org`, `period`, `status`, `visibility` e `stack` são obrigatórios;
+Só `slug`, títulos, `kind`, `category`, `type`, `org`, `period`, `status`, `visibility`, `stack` e `visual` são obrigatórios;
 seções vazias não aparecem. Use `draft: true` para deixar um projeto pronto para preencher: ele aparece em `npm run dev` e some do build.
 
 Projetos privados (`visibility: "private"` ou `"nda"`) nunca levam link de código nem dados internos
