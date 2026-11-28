@@ -1,18 +1,22 @@
 import { motion } from "framer-motion";
+import { useLayoutEffect, useRef } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ProjectCard } from "../components/ProjectCard";
 import { ButtonLink } from "../components/ui/Buttons";
 import { Badge } from "../components/ui/Status";
 import { ProjectVisual } from "../components/visuals/ProjectVisual";
+import { CountUp } from "../components/ui/CountUp";
 import { APP_ROUTES } from "../config/routes";
 import { experiences } from "../content/experiences";
 import { FLAGSHIP_RESEARCH_SLUG, getProject, TECH_FILTERS } from "../content/projects";
 import type { Project } from "../content/types";
+import { useFlight } from "../hooks/useFlight";
 import { useLang } from "../hooks/useLang";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { formatPeriod } from "../utils/format";
 import { riseIn, stagger } from "../utils/motion";
 import { statusLed } from "../utils/status";
+import { landFlight } from "../utils/visualFlight";
 
 function ProjectPage() {
     const { slug } = useParams<{ slug: string }>();
@@ -26,6 +30,13 @@ function ProjectPage() {
 function CaseStudy({ project }: { project: Project }) {
     const { t, l, lang } = useLang();
     usePageMeta(l(project.title), l(project.summary));
+
+    // The illustration may be flying in from the card that was clicked; the hero stays hidden until it lands.
+    const heroRef = useRef<HTMLDivElement>(null);
+    const incoming = useFlight()?.slug === project.slug;
+    useLayoutEffect(() => {
+        if (heroRef.current) landFlight(project.slug, heroRef.current);
+    }, [project.slug]);
 
     const company = experiences.find((item) => item.slug === project.company);
     const blocks = [
@@ -77,7 +88,11 @@ function CaseStudy({ project }: { project: Project }) {
                                 ))}
                         </dl>
                     </div>
-                    <div className="overflow-hidden rounded-[8px] border border-line shadow-[0_30px_80px_-40px_rgb(255_0_0/var(--glow-shadow))]">
+                    <div
+                        ref={heroRef}
+                        className="overflow-hidden rounded-[8px] border border-line shadow-[0_30px_80px_-40px_rgb(255_0_0/var(--glow-shadow))]"
+                        style={incoming ? { opacity: 0 } : undefined}
+                    >
                         <ProjectVisual visual={project.visual} />
                     </div>
                 </div>
@@ -87,7 +102,7 @@ function CaseStudy({ project }: { project: Project }) {
                 <motion.div variants={riseIn} className="grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-line bg-line md:grid-cols-4">
                     {project.metrics.map((metric, index) => (
                         <div key={l(metric.label)} className="flex flex-col gap-1 bg-ink p-5">
-                            <span className={`font-mono text-3xl md:text-4xl ${index === 0 ? "text-signal" : "text-paper"}`}>{metric.value}</span>
+                            <span className={`font-mono text-3xl md:text-4xl ${index === 0 ? "text-signal" : "text-paper"}`}><CountUp value={metric.value} /></span>
                             <span className="text-xs text-graphite">{l(metric.label)}</span>
                         </div>
                     ))}

@@ -1,9 +1,10 @@
-import { motion } from "framer-motion";
+import { motion, useIsPresent } from "framer-motion";
 import { FieldBackground } from "../components/FieldBackground";
 import { ButtonLink } from "../components/ui/Buttons";
 import { HEADER_HEIGHT } from "../config/layout";
 import { APP_ROUTES } from "../config/routes";
 import { profile } from "../content/profile";
+import { useIntro } from "../hooks/useIntro";
 import { useLang } from "../hooks/useLang";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useTypewriter } from "../hooks/useTypewriter";
@@ -18,13 +19,16 @@ function HomePage() {
     const { t, lang } = useLang();
     usePageMeta(undefined, t("meta.description"));
     const typed = useTypewriter(PHRASES[lang]);
+    // The text waits for the splash to clear, and steps aside first when the page is leaving.
+    const intro = useIntro();
+    const present = useIsPresent();
 
     return (
         <section
-            className="relative isolate flex flex-1 items-center overflow-hidden"
+            className="relative isolate flex flex-1 select-none items-center overflow-hidden"
             style={{ minHeight: `calc(100svh - ${HEADER_HEIGHT}px)` }}
         >
-            <FieldBackground />
+            <FieldBackground leaving={!present} />
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_65%_at_80%_20%,rgb(var(--glow-rgb)/var(--glow-bg))_0%,transparent_70%)]"
@@ -38,8 +42,8 @@ function HomePage() {
             <motion.div
                 className="relative mx-auto flex w-full max-w-7xl flex-col items-start gap-6 px-5 py-16 md:px-8"
                 initial="hidden"
-                animate="show"
-                variants={stagger(0.12, 0.1)}
+                animate={intro ? "hidden" : present ? "show" : "leave"}
+                variants={{ ...stagger(0.12, 0.1), leave: { opacity: 0, transition: { duration: 0.25 } } }}
             >
                 <motion.span variants={riseIn} className="eyebrow flex items-center gap-2.5">
                     <span className="size-2 rounded-full bg-signal shadow-[0_0_10px_rgb(255_0_0/0.8)]" />

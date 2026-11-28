@@ -1,18 +1,31 @@
 import { motion } from "framer-motion";
+import { useRef, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
-import { projectHref } from "../content/projects";
+import { FLAGSHIP_RESEARCH_SLUG, projectHref } from "../content/projects";
 import type { Project } from "../content/types";
 import { useLang } from "../hooks/useLang";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import { periodYear } from "../utils/format";
 import { riseIn } from "../utils/motion";
+import { trackSpotlight } from "../utils/spotlight";
 import { statusLed } from "../utils/status";
 import { Led } from "./ui/Status";
+import { launchFlight } from "../utils/visualFlight";
 import { ProjectVisual } from "./visuals/ProjectVisual";
 
 /** Illustration first, one line of text, three tags. */
 export function ProjectCard({ project, compact = false, index }: { project: Project; compact?: boolean; index?: number }) {
     const { t, l } = useLang();
+    const reducedMotion = useReducedMotion();
+    const visualRef = useRef<HTMLDivElement>(null);
     const label = project.visibility === "public" && project.status === "done" ? t("status.public") : t(`status.${project.status}`);
+
+    // A plain click carries the illustration over to the project page; new-tab clicks just open the link.
+    const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
+        if (reducedMotion || project.slug === FLAGSHIP_RESEARCH_SLUG || !visualRef.current) return;
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        launchFlight(project.slug, project.visual, visualRef.current);
+    };
 
     return (
         <motion.article
@@ -29,9 +42,11 @@ export function ProjectCard({ project, compact = false, index }: { project: Proj
         >
             <Link
                 to={projectHref(project)}
-                className="group flex h-full flex-col overflow-hidden rounded-[6px] border border-line bg-furniture transition-all duration-300 hover:-translate-y-1 hover:border-signal/50 hover:shadow-[0_18px_50px_-20px_rgb(255_0_0/var(--glow-shadow))]"
+                onClick={onClick}
+                onPointerMove={trackSpotlight}
+                className="spotlight group flex h-full flex-col overflow-hidden rounded-[6px] border border-line bg-furniture transition-all duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-[0_18px_50px_-20px_rgb(255_0_0/var(--glow-shadow))]"
             >
-                <div className="relative overflow-hidden border-b border-line">
+                <div ref={visualRef} className="relative overflow-hidden border-b border-line">
                     <div className="transition-transform duration-500 ease-out group-hover:scale-[1.04]">
                         <ProjectVisual visual={project.visual} />
                     </div>

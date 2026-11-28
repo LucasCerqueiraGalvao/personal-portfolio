@@ -4,6 +4,7 @@ import { Led } from "../components/ui/Status";
 import { SpeedQualityChart } from "../components/research/SpeedQualityChart";
 import { ButtonLink, CopyButton } from "../components/ui/Buttons";
 import { Figure } from "../components/ui/Figure";
+import { CountUp } from "../components/ui/CountUp";
 import { FLAGSHIP_RESEARCH_SLUG, getProject, projectHref, researchProjects } from "../content/projects";
 import type { Publication } from "../content/types";
 import { Link } from "react-router-dom";
@@ -131,7 +132,7 @@ function ResearchPage() {
                     <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-line bg-line">
                         {project.metrics?.map((metric, index) => (
                             <div key={metric.value} className="flex flex-col gap-1 bg-furniture p-5">
-                                <span className={`font-mono text-3xl md:text-4xl ${index === 1 ? "text-signal" : "text-paper"}`}>{metric.value}</span>
+                                <span className={`font-mono text-3xl md:text-4xl ${index === 1 ? "text-signal" : "text-paper"}`}><CountUp value={metric.value} /></span>
                                 <span className="text-xs text-graphite">{l(metric.label)}</span>
                             </div>
                         ))}

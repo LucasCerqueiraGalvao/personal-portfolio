@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Link, useParams } from "react-router-dom";
 import { ProjectCard } from "../components/ProjectCard";
 import { ButtonLink } from "../components/ui/Buttons";
+import { CountUp } from "../components/ui/CountUp";
 import { APP_ROUTES } from "../config/routes";
 import { experiences, getCompanyPeriod } from "../content/experiences";
 import { projectsForCompany } from "../content/projects";
@@ -86,7 +87,7 @@ function CompanyView({ slug }: { slug: string }) {
                         <div className="grid grid-cols-2 gap-4">
                             {company.metrics.map((metric, index) => (
                                 <div key={metric.value} className="flex flex-col gap-1">
-                                    <span className={`font-mono text-3xl ${index === 0 ? "text-signal" : "text-paper"}`}>{metric.value}</span>
+                                    <span className={`font-mono text-3xl ${index === 0 ? "text-signal" : "text-paper"}`}><CountUp value={metric.value} /></span>
                                     <span className="text-xs text-graphite">{l(metric.label)}</span>
                                 </div>
                             ))}

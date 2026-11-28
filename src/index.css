@@ -46,6 +46,8 @@
     --glow-shadow: 0.22;
     /* The illustrations are dark "screens" in both themes, so their corner glow never changes. */
     --glow-visual: 0.4;
+    /* Strength of the torch light inside cards (.spotlight). */
+    --spot-fill: 0.15;
     /* Page background as channels, for gradients that fade into it. */
     --ink-rgb: 10 7 7;
 }
@@ -69,6 +71,7 @@
     --glow-rgb: 255 0 0;
     --glow-bg: 0.11;
     --glow-shadow: 0.16;
+    --spot-fill: 0.06;
     --ink-rgb: 247 243 241;
     color-scheme: light;
 }
@@ -219,6 +222,45 @@
     .glow-hover:focus-visible {
         background-color: var(--color-furniture);
         box-shadow: inset 0 0 80px rgb(var(--glow-rgb) / var(--glow-bg));
+    }
+
+    /*
+     * Torch: a soft red light follows the pointer inside the card and lights the border near it.
+     * --mx/--my are set on pointermove by useSpotlight; touch screens never see it.
+     */
+    .spotlight {
+        position: relative;
+    }
+
+    .spotlight::before,
+    .spotlight::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 300ms ease-out;
+    }
+
+    .spotlight::before {
+        background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgb(255 0 0 / var(--spot-fill)), transparent 65%);
+    }
+
+    .spotlight::after {
+        padding: 1px;
+        background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(255 0 0 / 0.95), transparent 70%);
+        mask:
+            linear-gradient(#000 0 0) content-box exclude,
+            linear-gradient(#000 0 0);
+    }
+
+    @media (hover: hover) {
+        .spotlight:hover::before,
+        .spotlight:hover::after {
+            opacity: 1;
+        }
     }
 
     .row-hover {

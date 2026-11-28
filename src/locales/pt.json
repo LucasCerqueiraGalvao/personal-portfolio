@@ -15,7 +15,9 @@
         "switchLanguage": "Mudar idioma para inglês",
         "skip": "Pular para o conteúdo",
         "lightMode": "Mudar para o modo claro",
-        "darkMode": "Mudar para o modo escuro"
+        "darkMode": "Mudar para o modo escuro",
+        "soundOn": "Ligar os sons",
+        "soundOff": "Desligar os sons"
     },
     "footer": {
         "version": "v{{version}} · {{date}}"

@@ -1,16 +1,20 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useOutlet, useParams } from "react-router-dom";
 import AnalyticsTracker from "./components/AnalyticsTracker";
+import IntroSplash from "./components/IntroSplash";
 import ScrollToTop from "./components/ScrollToTop";
 import SiteFooter from "./components/SiteFooter";
 import { SidebarAnchors, SocialAnchorsProvider } from "./components/social-icons/SocialAnchorsProvider";
 import SocialIconsLayer from "./components/social-icons/SocialIconsLayer";
 import TopNav from "./components/TopNav";
+import VisualFlightLayer from "./components/visuals/VisualFlightLayer";
 import { HEADER_HEIGHT } from "./config/layout";
 import { APP_ROUTES } from "./config/routes";
 import { getProject, LEGACY_PROJECT_SLUGS } from "./content/projects";
 import { useLang } from "./hooks/useLang";
 import { useReducedMotion } from "./hooks/useReducedMotion";
+import { installSound } from "./utils/sound";
 import CompanyPage from "./pages/CompanyPage";
 import ContactPage from "./pages/ContactPage";
 import ExperiencePage from "./pages/ExperiencePage";
@@ -26,6 +30,8 @@ function AppLayout() {
     const outlet = useOutlet();
     const reducedMotion = useReducedMotion();
     const distance = reducedMotion ? 0 : 14;
+    // Leaving the home takes longer: the particles fall into the centre before the page fades.
+    const leavingHome = pathname === APP_ROUTES.home && !reducedMotion;
 
     return (
         <SocialAnchorsProvider>
@@ -39,6 +45,8 @@ function AppLayout() {
                 <TopNav />
                 <SidebarAnchors />
                 <SocialIconsLayer />
+                <VisualFlightLayer />
+                <IntroSplash />
                 <main id="content" className="relative flex flex-1 flex-col" style={{ paddingTop: HEADER_HEIGHT }}>
                     <AnimatePresence mode="wait" initial={false}>
                         <motion.div
@@ -46,7 +54,11 @@ function AppLayout() {
                             className="flex flex-1 flex-col"
                             initial={{ opacity: 0, y: distance }}
                             animate={{ opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
-                            exit={{ opacity: 0, y: -distance / 2, transition: { duration: 0.15, ease: "easeIn" } }}
+                            exit={
+                                leavingHome
+                                    ? { opacity: 0, transition: { duration: 0.3, delay: 0.45, ease: "easeIn" } }
+                                    : { opacity: 0, y: -distance / 2, transition: { duration: 0.15, ease: "easeIn" } }
+                            }
                         >
                             {outlet}
                         </motion.div>
@@ -71,6 +83,8 @@ function LegacyCompanyRedirect() {
 }
 
 function App() {
+    useEffect(installSound, []);
+
     return (
         <BrowserRouter basename={import.meta.env.BASE_URL}>
             <AnalyticsTracker />

@@ -5,7 +5,9 @@ import { HEADER_HEIGHT } from "../config/layout";
 import { APP_ROUTES, NAV_ITEMS } from "../config/routes";
 import { getCvDownloadName, getCvPath, SOCIAL_LINKS } from "../content/profile";
 import { useLang } from "../hooks/useLang";
+import { useSound } from "../hooks/useSound";
 import { useTheme } from "../hooks/useTheme";
+import { replayIntro } from "../utils/intro";
 import { withBasePath } from "../utils/withBasePath";
 import { SocialIcon } from "./social-icons/SocialIcon";
 import { Monogram } from "./ui/Monogram";
@@ -40,6 +42,7 @@ function ThemeToggle() {
         <button
             type="button"
             onClick={toggle}
+            data-sound="switch"
             aria-label={theme === "dark" ? t("nav.lightMode") : t("nav.darkMode")}
             title={theme === "dark" ? t("nav.lightMode") : t("nav.darkMode")}
             className="relative inline-flex size-9 items-center justify-center overflow-hidden rounded-full border border-line-strong text-mist transition-colors duration-200 hover:border-line-bold hover:text-paper"
@@ -71,6 +74,39 @@ function ThemeToggle() {
                     )}
                 </motion.svg>
             </AnimatePresence>
+        </button>
+    );
+}
+
+function SoundToggle() {
+    const { t } = useLang();
+    const { on, toggle } = useSound();
+
+    return (
+        <button
+            type="button"
+            onClick={toggle}
+            data-sound="none"
+            aria-pressed={on}
+            aria-label={on ? t("nav.soundOff") : t("nav.soundOn")}
+            title={on ? t("nav.soundOff") : t("nav.soundOn")}
+            className="relative inline-flex size-9 items-center justify-center rounded-full border border-line-strong text-mist transition-colors duration-200 hover:border-line-bold hover:text-paper"
+        >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fillOpacity="0.15" />
+                <motion.path
+                    d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"
+                    initial={false}
+                    animate={{ pathLength: on ? 1 : 0, opacity: on ? 1 : 0 }}
+                    transition={{ duration: 0.3 }}
+                />
+                <motion.path
+                    d="M16 9.5l5 5M21 9.5l-5 5"
+                    initial={false}
+                    animate={{ pathLength: on ? 0 : 1, opacity: on ? 0 : 1 }}
+                    transition={{ duration: 0.3 }}
+                />
+            </svg>
         </button>
     );
 }
@@ -114,7 +150,14 @@ function TopNav() {
         <>
             <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/40 backdrop-blur-lg" style={{ height: HEADER_HEIGHT }}>
                 <nav aria-label={t("nav.main")} className="relative mx-auto flex h-full max-w-7xl items-center justify-between px-5 md:px-8">
-                    <Link to={APP_ROUTES.home} aria-label={t("nav.home")} className="flex items-center transition-transform duration-200 hover:scale-105">
+                    <Link
+                        to={APP_ROUTES.home}
+                        aria-label={t("nav.home")}
+                        // Goes home and writes the signature again, big, with the pen heard.
+                        onClick={replayIntro}
+                        data-sound="none"
+                        className="flex items-center transition-transform duration-200 hover:scale-105"
+                    >
                         <Monogram size={44} />
                     </Link>
 
@@ -135,12 +178,14 @@ function TopNav() {
                     </div>
 
                     <div className="hidden items-center gap-3 xl:flex">
+                        <SoundToggle />
                         <ThemeToggle />
                         <LanguageToggle />
                         <CvButton />
                     </div>
 
                     <div className="flex items-center gap-2 xl:hidden">
+                        <SoundToggle />
                         <ThemeToggle />
                         <LanguageToggle />
                         <button

@@ -15,7 +15,9 @@
         "switchLanguage": "Switch language to Portuguese",
         "skip": "Skip to content",
         "lightMode": "Switch to light mode",
-        "darkMode": "Switch to dark mode"
+        "darkMode": "Switch to dark mode",
+        "soundOn": "Turn sound on",
+        "soundOff": "Turn sound off"
     },
     "footer": {
         "version": "v{{version}} · {{date}}"
