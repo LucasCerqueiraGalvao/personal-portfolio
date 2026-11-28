@@ -1,18 +1,22 @@
+import { withBasePath } from "./withBasePath";
+
 /**
- * The site's sounds, synthesised with Web Audio: no files, nothing to download.
- * Deliberately few and sober: dry clicks for presses and switches, and the disc clicking on at the end
- * of the splash. Everything runs through one soft compressor and a faint room echo,
- * and stays silent until the visitor's first click or key (browsers require it) or when switched off.
+ * The site's sounds: a handful of short CC0 recordings (public/sounds, sources in CREDITS.md),
+ * played through Web Audio at low volume. Pencil on paper while the L is written, the lamp as the
+ * disc comes on, a paper rustle between pages, a light switch for the theme and a soft click on
+ * presses. Silent until the visitor's first click or key (browsers require it) or when switched off.
  */
 
 const STORAGE_KEY = "sound";
 const INTERACTIVE = "a, button, summary, [role='button']";
+const SAMPLES = ["pen", "lamp", "switch-on", "switch-off", "paper-1", "paper-2", "click"] as const;
+type Sample = (typeof SAMPLES)[number];
 
 let enabled = readPreference();
 let ctx: AudioContext | null = null;
 let output: GainNode | null = null;
-let room: GainNode | null = null;
-let noise: AudioBuffer | null = null;
+const files = new Map<Sample, Promise<ArrayBuffer | null>>();
+const buffers = new Map<Sample, Promise<AudioBuffer | null>>();
 const listeners = new Set<() => void>();
 
 function readPreference(): boolean {
@@ -42,150 +46,133 @@ export function setSound(on: boolean) {
     listeners.forEach((listener) => listener());
 }
 
-/** The running audio graph, or null when sound is off, unsupported or not yet allowed by the browser. */
+/** The files are tiny (about 50 KB together), so they are fetched up front; decoding waits for the audio. */
+function fetchFiles() {
+    for (const name of SAMPLES) {
+        if (files.has(name)) continue;
+        files.set(
+            name,
+            fetch(withBasePath(`/sounds/${name}.mp3`))
+                .then((response) => (response.ok ? response.arrayBuffer() : null))
+                .catch(() => null)
+        );
+    }
+}
+
+function buffer(c: AudioContext, name: Sample): Promise<AudioBuffer | null> {
+    let decoded = buffers.get(name);
+    if (!decoded) {
+        fetchFiles();
+        decoded = files.get(name)!.then((data) => (data ? c.decodeAudioData(data.slice(0)) : null)).catch(() => null);
+        buffers.set(name, decoded);
+    }
+    return decoded;
+}
+
+/** The audio graph, or null when sound is off or unsupported. */
 function audio(): AudioContext | null {
     if (!enabled) return null;
     if (!ctx) {
         const Context = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
         if (!Context) return null;
-        ctx = new Context();
-        const compressor = ctx.createDynamicsCompressor();
-        compressor.threshold.value = -24;
-        compressor.ratio.value = 4;
-        output = ctx.createGain();
-        output.gain.value = 0.6;
-        output.connect(compressor).connect(ctx.destination);
-
-        // A faint, dark echo so the sounds sit in a room instead of right in the ear.
-        room = ctx.createGain();
-        room.gain.value = 0.12;
-        const delay = ctx.createDelay(1);
-        delay.delayTime.value = 0.16;
-        const feedback = ctx.createGain();
-        feedback.gain.value = 0.32;
-        const damp = ctx.createBiquadFilter();
-        damp.type = "lowpass";
-        damp.frequency.value = 1800;
-        room.connect(delay).connect(damp).connect(feedback).connect(delay);
-        damp.connect(output);
-
-        noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-        const data = noise.getChannelData(0);
-        for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+        const c = new Context();
+        const compressor = c.createDynamicsCompressor();
+        compressor.threshold.value = -20;
+        compressor.ratio.value = 3;
+        output = c.createGain();
+        output.gain.value = 0.8;
+        output.connect(compressor).connect(c.destination);
+        ctx = c;
+        SAMPLES.forEach((name) => void buffer(c, name));
     }
     if (ctx.state === "suspended") void ctx.resume().catch(() => undefined);
     return ctx;
 }
 
-const playing = () => (ctx?.state === "running" ? ctx : null);
+type Playing = { source: AudioBufferSourceNode; gain: GainNode; at: number };
 
-/** Sends a node to the output (and a little of it to the room). */
-function connect(node: AudioNode, wet = 1) {
-    if (!output || !room || !ctx) return;
-    node.connect(output);
-    if (wet > 0) {
-        const send = ctx.createGain();
-        send.gain.value = wet;
-        node.connect(send).connect(room);
-    }
-}
-
-function noiseSource(c: AudioContext) {
+/** Plays a sample now (or `delay` seconds from now) at a given volume; null if it cannot be heard yet. */
+async function play(name: Sample, { volume, delay = 0, rate = 1 }: { volume: number; delay?: number; rate?: number }): Promise<Playing | null> {
+    const c = ctx?.state === "running" ? ctx : null;
+    if (!c || !output) return null;
+    const data = await buffer(c, name);
+    if (!data) return null;
     const source = c.createBufferSource();
-    source.buffer = noise;
-    source.loop = true;
-    source.loopStart = Math.random();
-    return source;
-}
-
-/** A short enveloped tone. */
-function tone(c: AudioContext, { at = c.currentTime, freq, to, type = "sine", gain, attack = 0.004, decay, wet = 0.6 }: {
-    at?: number; freq: number; to?: number; type?: OscillatorType; gain: number; attack?: number; decay: number; wet?: number;
-}) {
-    const osc = c.createOscillator();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, at);
-    if (to) osc.frequency.exponentialRampToValueAtTime(to, at + attack + decay);
-    const amp = c.createGain();
-    amp.gain.setValueAtTime(0.0001, at);
-    amp.gain.exponentialRampToValueAtTime(gain, at + attack);
-    amp.gain.exponentialRampToValueAtTime(0.0001, at + attack + decay);
-    osc.connect(amp);
-    connect(amp, wet);
-    osc.start(at);
-    osc.stop(at + attack + decay + 0.05);
-}
-
-/** A burst of filtered noise: the clicks. */
-function hiss(c: AudioContext, { at = c.currentTime, duration, gain, type = "bandpass", freq, to, q = 0.8, wet = 0.4 }: {
-    at?: number; duration: number; gain: number; type?: BiquadFilterType; freq: number; to?: number; q?: number; wet?: number;
-}) {
-    const source = noiseSource(c);
-    const filter = c.createBiquadFilter();
-    filter.type = type;
-    filter.Q.value = q;
-    filter.frequency.setValueAtTime(freq, at);
-    if (to) filter.frequency.exponentialRampToValueAtTime(to, at + duration);
-    const amp = c.createGain();
-    amp.gain.setValueAtTime(0.0001, at);
-    amp.gain.exponentialRampToValueAtTime(gain, at + duration * 0.4);
-    amp.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-    const last = source.connect(filter).connect(amp);
-    connect(last, wet);
+    source.buffer = data;
+    source.playbackRate.value = rate;
+    const gain = c.createGain();
+    gain.gain.value = volume;
+    source.connect(gain).connect(output);
+    const at = c.currentTime + Math.max(0, delay);
     source.start(at);
-    source.stop(at + duration + 0.05);
-    return source;
+    return { source, gain, at };
 }
 
-/** A press: a soft, dry click, like a good key or switch. */
+let paperTurn = 0;
+let switchOn = true;
+
+/** A press: a soft click. */
 export function tap() {
-    const c = playing();
-    if (!c) return;
-    hiss(c, { duration: 0.014, gain: 0.03, freq: 2400, q: 1.4, wet: 0.05 });
-    tone(c, { freq: 140, gain: 0.02, attack: 0.002, decay: 0.035, wet: 0 });
+    void play("click", { volume: 0.18 });
 }
 
-/** A light switch: two muted clicks, the second lower. */
+/** The theme switch and the sound switch: a real light switch, on and off in turn. */
 export function flip() {
-    const c = playing();
-    if (!c) return;
-    hiss(c, { duration: 0.014, gain: 0.03, freq: 2600, q: 1.6, wet: 0.05 });
-    hiss(c, { at: c.currentTime + 0.045, duration: 0.018, gain: 0.022, freq: 1500, q: 1.6, wet: 0.05 });
+    void play(switchOn ? "switch-on" : "switch-off", { volume: 0.45 });
+    switchOn = !switchOn;
+}
+
+/** Between pages: a sheet of paper, two takes in turn so it never sounds looped. */
+export function turnPage() {
+    paperTurn = (paperTurn + 1) % 2;
+    void play(paperTurn ? "paper-1" : "paper-2", { volume: 0.32, rate: 0.95 + Math.random() * 0.1 });
 }
 
 /**
- * The splash: when the drawn L is done, the disc clicks on like a tube light, three tiny dry clicks
- * in step with its flicker. If the browser is still waking the audio up (the corner L was just clicked)
+ * The splash: pencil on paper while the L is written (faded in and out with the hand), then the lamp
+ * as the disc flickers on. If the browser is still waking the audio up (the corner L was just clicked)
  * it waits a moment; if the page may not make sound yet (first load, no click), it stays silent.
  * Returns a stop, for when the splash is skipped.
  */
-export function discFlicker(flickerAt: number, flickerSeconds: number): () => void {
+export function writeSignature(seconds: number, flickerAt: number): () => void {
     const c = audio();
     if (!c) return () => undefined;
-    const nodes: AudioScheduledSourceNode[] = [];
+    const sounds: Playing[] = [];
     let cancelled = false;
     const asked = performance.now();
+    const elapsed = () => (performance.now() - asked) / 1000;
 
-    const begin = () => {
+    const begin = async () => {
+        await Promise.all([buffer(c, "pen"), buffer(c, "lamp")]);
         // Too late to line up with the drawing: better silent than out of step.
-        if (cancelled || performance.now() - asked > 400) return;
-        const at = c.currentTime + 0.02;
-        [0.09, 0.3, 0.6].forEach((t, index) => {
-            const time = at + flickerAt + t * (flickerSeconds / 0.6);
-            nodes.push(hiss(c, { at: time, duration: 0.01, gain: index === 2 ? 0.022 : 0.014, freq: 3000, q: 1.5, wet: 0.05 }));
-        });
+        if (cancelled || elapsed() > 0.6) return;
+        const pen = await play("pen", { volume: 0.55 });
+        if (pen) {
+            const { gain, at } = pen;
+            const end = at + seconds - elapsed();
+            gain.gain.setValueAtTime(0, at);
+            gain.gain.linearRampToValueAtTime(0.55, at + 0.18);
+            gain.gain.setValueAtTime(0.55, end - 0.35);
+            gain.gain.linearRampToValueAtTime(0, end);
+            pen.source.stop(end + 0.05);
+            sounds.push(pen);
+        }
+        const lamp = await play("lamp", { volume: 0.35, delay: flickerAt - elapsed() });
+        if (lamp) sounds.push(lamp);
     };
 
-    if (c.state === "running") begin();
+    if (c.state === "running") void begin();
     else void c.resume().then(begin, () => undefined);
 
     return () => {
         cancelled = true;
-        for (const node of nodes) {
+        for (const { source, gain } of sounds) {
+            gain.gain.cancelScheduledValues(c.currentTime);
+            gain.gain.setTargetAtTime(0, c.currentTime, 0.03);
             try {
-                node.stop();
+                source.stop(c.currentTime + 0.15);
             } catch {
-                // Already played.
+                // Already finished.
             }
         }
     };
@@ -193,10 +180,11 @@ export function discFlicker(flickerAt: number, flickerSeconds: number): () => vo
 
 let installed = false;
 
-/** Unlocks audio on the first gesture and gives every link and button its press click. */
+/** Fetches the files, unlocks audio on the first gesture and gives links and buttons their click. */
 export function installSound() {
     if (installed) return;
     installed = true;
+    fetchFiles();
 
     const unlock = () => audio();
     window.addEventListener("pointerdown", unlock, { capture: true, passive: true });

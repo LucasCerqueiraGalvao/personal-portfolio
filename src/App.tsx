@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useOutlet, useParams } from "react-router-dom";
 import AnalyticsTracker from "./components/AnalyticsTracker";
 import IntroSplash from "./components/IntroSplash";
@@ -14,7 +14,7 @@ import { APP_ROUTES } from "./config/routes";
 import { getProject, LEGACY_PROJECT_SLUGS } from "./content/projects";
 import { useLang } from "./hooks/useLang";
 import { useReducedMotion } from "./hooks/useReducedMotion";
-import { installSound } from "./utils/sound";
+import { installSound, turnPage } from "./utils/sound";
 import CompanyPage from "./pages/CompanyPage";
 import ContactPage from "./pages/ContactPage";
 import ExperiencePage from "./pages/ExperiencePage";
@@ -32,6 +32,14 @@ function AppLayout() {
     const distance = reducedMotion ? 0 : 14;
     // Leaving the home takes longer: the particles fall into the centre before the page fades.
     const leavingHome = pathname === APP_ROUTES.home && !reducedMotion;
+
+    // A sheet of paper turns with every page change.
+    const previousPath = useRef(pathname);
+    useEffect(() => {
+        if (previousPath.current === pathname) return;
+        previousPath.current = pathname;
+        turnPage();
+    }, [pathname]);
 
     return (
         <SocialAnchorsProvider>

@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
 import { useIntro } from "../hooks/useIntro";
-import { finishIntro, FLICKER_DELAY, FLICKER_SECONDS } from "../utils/intro";
-import { discFlicker } from "../utils/sound";
+import { finishIntro, FLICKER_DELAY, WRITE_SECONDS } from "../utils/intro";
+import { writeSignature } from "../utils/sound";
 import { Monogram } from "./ui/Monogram";
 
 /** The pen writes the L (1.9 s), the disc flickers on (until ~2.6 s), a short hold, then the site. */
@@ -17,7 +17,7 @@ function IntroSplash() {
 
     useEffect(() => {
         if (!playing) return;
-        const stopSound = discFlicker(FLICKER_DELAY, FLICKER_SECONDS);
+        const stopSound = writeSignature(WRITE_SECONDS, FLICKER_DELAY);
         const timer = window.setTimeout(finishIntro, HOLD_MS);
         window.addEventListener("keydown", finishIntro);
         document.documentElement.style.overflow = "hidden";
